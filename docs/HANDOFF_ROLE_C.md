@@ -8,7 +8,7 @@ kept apart on purpose. The `147_0` prefix or suffix always means placeholder or 
 |---|---|---|
 | **Placeholder audio** (synthetic TTS) | `data/own/placeholder_147_0/` (git ignored, make it with the script below) | **No.** Only for building and testing code |
 | **Real laptop measurements** | `results/*_laptop_*` (CSVs with git hash, `target=laptop`) | Only as "laptop", never as Pi numbers |
-| **Projected Pi 4 numbers** | `results_147_0/pi4_projected.csv` (`status=PROJECTED_NOT_MEASURED`) | Only if called projected; replaced by real Pi numbers later |
+| **Projected Pi 4 numbers** | `results_147_0/pi4_projected.csv` (`status=DRAFT`, estimated) | Draft only; replaced by real Pi numbers later |
 
 The real Pi 4B numbers come from `bash src/measure/run_suite.sh pi4 configs/device.yaml` on the Pi.
 

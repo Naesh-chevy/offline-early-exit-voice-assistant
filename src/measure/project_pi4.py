@@ -1,4 +1,4 @@
-"""PROJECTED Raspberry Pi 4 numbers, for planning before (and checking after) the real Pi runs.
+"""DRAFT (estimated) Raspberry Pi 4 numbers, for planning before (and checking after) the real Pi runs.
 
 How it works:
   1. MACs of every encoder segment, counted from the architecture in configs/train_encoder.yaml at our 4 s input.
@@ -9,7 +9,7 @@ How it works:
   4. Features and the wake word are scaled from the laptop bench by a laptop -> Pi 4 factor.
 
 Output: results_147_0/pi4_projected.csv (the 147_0 suffix marks projected / placeholder data, kept out of
-results/). Every row says PROJECTED_NOT_MEASURED until --measured adds the real Pi number next to it.
+results/). Every row says DRAFT (estimated, not measured) until --measured adds the real Pi number next to it.
 After the Pi runs, --measured results/ adds the real Pi 4 numbers (rows with target pi4) next to each projection.
 
 usage:
@@ -74,9 +74,9 @@ def project(enc_cfg, proj, exits_summary, results) -> list:
     def add(item, vals, unit, basis, macs=""):
         lo, mid, hi = sorted(vals)[0], sorted(vals)[1], sorted(vals)[2]
         rows.append({"item": item, "macs_m": round(macs / 1e6, 1) if macs != "" else "",
-                     "projected_low": round(lo, 2), "projected_central": round(mid, 2),
-                     "projected_high": round(hi, 2), "unit": unit, "basis": basis,
-                     "status": "PROJECTED_NOT_MEASURED"})
+                     "draft_low": round(lo, 2), "draft_central": round(mid, 2),
+                     "draft_high": round(hi, 2), "unit": unit, "basis": basis,
+                     "status": "DRAFT"})
 
     add("naive_fp32 encoder (also quads_*bit_fp32, same graph)", fp32_ms(m["full"]), "ms", "MACs / fp32 GMAC/s", m["full"])
     add("pessimistic naive_fp32 (sherpa whisper rate)", (m["full"] / 1e9 / proj["pessimistic_gmacs_per_s"] * 1000,) * 3,
@@ -137,7 +137,7 @@ def attach_measured(rows: list, results: str) -> None:
         elif it.startswith("full_encoder_int8"):
             val = pi_exits.get(("full_encoder_reject", "export/lam10"))
         row["measured_pi4"] = round(val, 2) if val is not None else "not measured"
-        row["measured_over_central"] = round(val / row["projected_central"], 2) if val is not None else ""
+        row["measured_over_central"] = round(val / row["draft_central"], 2) if val is not None else ""
 
 
 if __name__ == "__main__":
@@ -166,6 +166,6 @@ if __name__ == "__main__":
     m30 = encoder_macs(enc_cfg, 30)["full"] / 1e9
     print(f"check: full encoder at 30 s = {m30:.2f} GMAC (QUADS paper: 18.48)")
     for r in rows:
-        print(f"{r['item'][:60]:60s} {r['projected_low']:>9} {r['projected_central']:>9} {r['projected_high']:>9} {r['unit']}"
+        print(f"{r['item'][:60]:60s} {r['draft_low']:>9} {r['draft_central']:>9} {r['draft_high']:>9} {r['unit']}"
               + (f"   measured {r['measured_pi4']}" if "measured_pi4" in r else ""))
-    print("wrote", out, "(PROJECTED, not measured)")
+    print("wrote", out, "(DRAFT, estimated, not measured on the pi)")

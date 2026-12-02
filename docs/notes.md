@@ -106,7 +106,7 @@ QUADS (Interspeech 2025) shrinks a Whisper encoder SLU model by alternating two 
 
 On the laptop (x86) the int8 segments are slower than the same segments in fp32. Papers show the same thing on x86 without fast int8 instructions, so it says nothing about the Pi. On the 200 clip subset the exit after layer 2 never fired, so early exit only saves layer 4 for some clips (about 7% of the MACs at lambda 10).
 
-`src/measure/project_pi4.py` gives PROJECTED Pi 4 times: MACs per segment (formula checked against QUADS: 18.47 vs 18.48 GMAC at 30 s) divided by published Pi 4 throughput (low and high anchors in `configs/projection_pi4.yaml`, with sources). The biggest unknown is the int8 speedup on the Cortex-A72 (no dot product instruction): published numbers go from 1.0x to 3.2x. These numbers are only for planning. `--measured results` puts the real Pi numbers next to them.
+`src/measure/project_pi4.py` gives DRAFT (estimated) Pi 4 times: MACs per segment (formula checked against QUADS: 18.47 vs 18.48 GMAC at 30 s) divided by published Pi 4 throughput (low and high anchors in `configs/projection_pi4.yaml`, with sources). The biggest unknown is the int8 speedup on the Cortex-A72 (no dot product instruction): published numbers go from 1.0x to 3.2x. These numbers are only for planning. `--measured results` puts the real Pi numbers next to them.
 
 `data/make_placeholder_audio.py` makes synthetic placeholder audio (Piper TTS, 904 voices, simulated distance, echo and noise) with the `147_0_` prefix, so the wake word and own voice code can be built before the real recordings exist. These files never go into results.
 
