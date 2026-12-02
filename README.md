@@ -54,7 +54,45 @@ Other numbers:
 - The difference between early exit and the naive baseline is about 12 clips out of 3793 on one seed. We do not
   claim it is statistically significant yet.
 
-Not done yet: latency, memory and energy on the Pi, a second benchmark (SLURP), multiple seeds, and the
+## Measured on the Raspberry Pi 4B
+
+Raspberry Pi 4B (4 GB), Pi OS Lite 64-bit, Python 3.13, ai-edge-litert 2.4.1 with XNNPACK and 4 threads, performance
+governor. Measured with `bash src/measure/run_suite.sh pi4 configs/device.yaml`; no sample was throttled. Tables come from
+`results/pi4_summary.csv` and `results/pi4_exits_summary.csv` (`python -m src.measure.summarize_pi4`).
+
+Early exit on the 200-clip FSC test subset, timed on the Pi:
+
+| System | λ | wrong action | reject | exits 1/2/3 | encoder mean ms | features p50 ms | laptop encoder ms |
+|---|---|---|---|---|---|---|---|
+| early_exit_reject | 10 | 0.0% | 1.5% | 0/60/140 | 147.6 | 11.4 | 19.4 |
+| full_encoder_reject | 10 | 0.0% | 2.0% | 0/0/200 | 157.6 | 11.4 | 20.8 |
+| naive_fp32 | – | 0.5% | 0.0% | 0/0/200 | 191.9 | 11.4 | 13.6 |
+| early_exit_reject | 5 | 1.0% | 0.5% | 0/99/101 | 150.1 | 15.2 | 19.7 |
+| full_encoder_reject | 5 | 1.0% | 1.0% | 0/0/200 | 172.4 | 15.2 | 22.6 |
+| naive_fp32 | – | 0.5% | 0.0% | 0/0/200 | 193.4 | 15.2 | 13.6 |
+
+Per model (bench.py, median over 3 sessions):
+
+| Model | p50 ms | range of 3 sessions | p99 ms | peak RSS MB | GMAC/s | laptop p50 ms | Pi / laptop |
+|---|---|---|---|---|---|---|---|
+| naive_fp32 | 188.7 | 186.1–192.5 | 209.2 | 112.6 | 8.82 | 13.36 | 14.1× |
+| quads_8bit_fp32 | 192.9 | 188.9–194.1 | 204.9 | 112.6 | 8.62 | 13.36 | 14.4× |
+| wakeword_int8 | 3.4 | 3.4–3.4 | 3.5 | 51.7 | – | 0.24 | 14.6× |
+| lam10_seg1_int8 | 78.3 | 78.1–78.6 | 86.8 | 61.6 | 11.42 | 10.13 | 7.7× |
+| lam10_seg2_int8 | 45.3 | 45.2–45.6 | 46.7 | 56.7 | 8.49 | 5.88 | 7.7× |
+| lam10_seg3_int8 | 33.4 | 33.4–33.5 | 34.2 | 56.7 | 11.51 | 4.23 | 7.9× |
+| lam5_seg1_int8 | 81.2 | 81.0–81.3 | 82.5 | 61.4 | 11.02 | 10.55 | 7.7× |
+| lam5_seg2_int8 | 45.5 | 45.3–45.7 | 50.3 | 56.7 | 8.46 | 5.87 | 7.7× |
+| lam5_seg3_int8 | 45.1 | 45.0–45.1 | 45.4 | 56.6 | 8.53 | 5.84 | 7.7× |
+
+- The int8 λ=10 encoder (157.6 ms per command) is 1.2× faster than the fp32 encoder (191.9 ms). The Cortex-A72 has no
+  int8 dot-product instruction, so the gain is modest. On the x86 laptop int8 was slower than fp32.
+- Early exit saves 6.3% of encoder time at λ=10 (147.6 vs 157.6 ms), with the same wrong-action and reject rates as
+  the laptop. One command costs about 159 ms of compute after the user stops speaking.
+- Peak RSS is at most 113 MB. Energy is not measured yet (no INA226).
+- Full write-up, including the live microphone test: `docs/PROGRESS_REPORT.md`.
+
+Not done yet: energy on the Pi, the LED/GPIO listener, a second benchmark (SLURP), multiple seeds, and the
 QUADS style prior method comparison (the code is written in `src/baselines/quads.py` but not trained).
 
 ## Repo layout
