@@ -8,7 +8,8 @@ How it works:
      model; int8 kernels can differ slightly between CPUs, so check it again on the Pi).
   4. Features and the wake word are scaled from the laptop bench by a laptop -> Pi 4 factor.
 
-Output: docs/projections/pi4_projected.csv. Every row says PROJECTED. These are never results.
+Output: results_147_0/pi4_projected.csv (the 147_0 suffix marks projected / placeholder data, kept out of
+results/). Every row says PROJECTED_NOT_MEASURED until --measured adds the real Pi number next to it.
 After the Pi runs, --measured results/ adds the real Pi 4 numbers (rows with target pi4) next to each projection.
 
 usage:
@@ -146,7 +147,7 @@ if __name__ == "__main__":
     ap.add_argument("--laptop_exits", nargs="+", required=True, help="bench_exits_summary.csv files from the laptop")
     ap.add_argument("--results", default="results")
     ap.add_argument("--measured", default=None, help="results dir to pull real pi4 numbers from")
-    ap.add_argument("--out", default="docs/projections/pi4_projected.csv")
+    ap.add_argument("--out", default="results_147_0/pi4_projected.csv")
     args = ap.parse_args()
     enc_cfg = yaml.safe_load(open(args.enc_cfg))
     proj = yaml.safe_load(open(args.proj_cfg))

@@ -424,7 +424,7 @@ the slides together and do re-runs.
 - [ ] A5.4 room noise wav → Role C
 - [ ] A6 + A5.3 in one go: `bash src/measure/run_suite.sh pi4 configs/device.yaml` (3 sessions of every model,
       then bench_exits for λ=10 and λ=5). Then `python -m src.measure.project_pi4 --laptop_exits results/*_laptop_bench_exits_lam*/bench_exits_summary.csv --measured results`
-      to put the real Pi numbers next to the projections in `docs/projections/pi4_projected.csv`
+      to put the real Pi numbers next to the projections in `results_147_0/pi4_projected.csv`
 - [ ] §9b strip + MOSFET wired, photo + diagram
 - [ ] A5.2 PR: systemd services in `docs/systemd/`
 - [ ] A7 demo video

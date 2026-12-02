@@ -2,13 +2,13 @@
 
 From Jaideep (Role A), 2026-12-02. This gives you everything to build and test the wake word sweep, the own voice
 evaluation and the pipeline tests now, before the real recordings and the Pi numbers exist. Three kinds of data,
-kept apart on purpose:
+kept apart on purpose. The `147_0` prefix or suffix always means placeholder or projected, never measured:
 
 | Kind | Where | Can it go in the paper? |
 |---|---|---|
 | **Placeholder audio** (synthetic TTS) | `data/own/placeholder_147_0/` (git ignored, make it with the script below) | **No.** Only for building and testing code |
 | **Real laptop measurements** | `results/*_laptop_*` (CSVs with git hash, `target=laptop`) | Only as "laptop", never as Pi numbers |
-| **Projected Pi 4 numbers** | `docs/projections/pi4_projected.csv` (`status=PROJECTED_NOT_MEASURED`) | No. Planning and sanity check only |
+| **Projected Pi 4 numbers** | `results_147_0/pi4_projected.csv` (`status=PROJECTED_NOT_MEASURED`) | Only if called projected; replaced by real Pi numbers later |
 
 The real Pi 4B numbers come from `bash src/measure/run_suite.sh pi4 configs/device.yaml` on the Pi.
 

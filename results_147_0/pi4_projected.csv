@@ -1,0 +1,11 @@
+item,macs_m,projected_low,projected_central,projected_high,unit,basis,status,measured_pi4,measured_over_central,git_hash
+"naive_fp32 encoder (also quads_*bit_fp32, same graph)",1663.8,94.53,155.56,255.97,ms,MACs / fp32 GMAC/s,PROJECTED_NOT_MEASURED,not measured,,3f5c24e
+pessimistic naive_fp32 (sherpa whisper rate),1663.8,792.28,792.28,792.28,ms,"MACs / 2.1 GMAC/s, worst case",PROJECTED_NOT_MEASURED,not measured,,3f5c24e
+seg1_int8,894.6,15.88,46.75,137.63,ms,MACs / fp32 GMAC/s / int8 speedup,PROJECTED_NOT_MEASURED,not measured,,3f5c24e
+seg2_int8,384.6,6.83,20.1,59.17,ms,MACs / fp32 GMAC/s / int8 speedup,PROJECTED_NOT_MEASURED,not measured,,3f5c24e
+seg3_int8,384.6,6.83,20.1,59.17,ms,MACs / fp32 GMAC/s / int8 speedup,PROJECTED_NOT_MEASURED,not measured,,3f5c24e
+full_encoder_int8 (seg1+seg2+seg3),1663.8,29.54,86.96,255.97,ms,sum of segments,PROJECTED_NOT_MEASURED,not measured,,3f5c24e
+"early_exit_int8 mean per clip (export/lam10, exits 0/61/139)",1546.5,27.46,80.83,237.92,ms,exit counts from laptop bench_exits x segment cost,PROJECTED_NOT_MEASURED,not measured,,3f5c24e
+"early_exit_int8 mean per clip (export/lam5, exits 0/101/99)",1469.6,26.09,76.81,226.09,ms,exit counts from laptop bench_exits x segment cost,PROJECTED_NOT_MEASURED,not measured,,3f5c24e
+wake word int8 (1 s window),,1.18,1.83,2.83,ms,laptop p50 0.236 ms x laptop->pi4 factor,PROJECTED_NOT_MEASURED,not measured,,3f5c24e
+"log mel features (4 s clip, numpy)",,14.98,23.21,35.95,ms,laptop p50 3.00 ms x laptop->pi4 factor,PROJECTED_NOT_MEASURED,not measured,,3f5c24e
