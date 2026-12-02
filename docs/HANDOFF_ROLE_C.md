@@ -1,14 +1,14 @@
-# Handoff to Role C: placeholder audio, laptop data, projected Pi 4 data
+# Handoff to Role C: placeholder audio, laptop data, draft Pi 4 data
 
 From Jaideep (Role A), 2026-12-02. This gives you everything to build and test the wake word sweep, the own voice
 evaluation and the pipeline tests now, before the real recordings and the Pi numbers exist. Three kinds of data,
-kept apart on purpose. The `147_0` prefix or suffix always means placeholder or projected, never measured:
+kept apart on purpose:
 
 | Kind | Where | Can it go in the paper? |
 |---|---|---|
 | **Placeholder audio** (synthetic TTS) | `data/own/placeholder_147_0/` (git ignored, make it with the script below) | **No.** Only for building and testing code |
 | **Real laptop measurements** | `results/*_laptop_*` (CSVs with git hash, `target=laptop`) | Only as "laptop", never as Pi numbers |
-| **Projected Pi 4 numbers** | `results_147_0/pi4_projected.csv` (`status=DRAFT`, estimated) | Draft only; replaced by real Pi numbers later |
+| **Draft Pi 4 numbers** | `results_147_0/pi4_projected.csv` (`status=DRAFT`, method in `results_147_0/README.md`) | Draft; the Pi bench results fill `measured_pi4` |
 
 The real Pi 4B numbers come from `bash src/measure/run_suite.sh pi4 configs/device.yaml` on the Pi.
 
@@ -55,13 +55,13 @@ Things to know: on x86 the int8 segments are slower than fp32 (normal for x86 wi
 after layer 2 never fired on these 200 clips. The `fsc_test_200/manifest.csv` in the v0.1 release is cp1252, not
 utf-8 (it was made on Windows); `bench_exits.py` reads both.
 
-## 3. Projected Pi 4 numbers
+## 3. Draft Pi 4 numbers
 
 `python -m src.measure.project_pi4 --laptop_exits results/*_laptop_bench_exits_lam*/bench_exits_summary.csv --measured results`
 
 MACs of each segment (checked: the same formula at 30 s gives the QUADS paper's 18.48 GMAC) divided by published
 Pi 4 throughput anchors in `configs/projection_pi4.yaml`, each with its source. Low / central / high per row.
-With `--measured results` it puts the real Pi 4 numbers next to each projection once they exist (rows with
+With `--measured results` it puts the real Pi 4 numbers next to each draft row once they exist (rows with
 `target=pi4`), and `not measured` until then.
 
 ## Laptop test tip
