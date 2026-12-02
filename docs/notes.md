@@ -111,3 +111,8 @@ On the laptop (x86) the int8 segments are slower than the same segments in fp32.
 `data/make_placeholder_audio.py` makes synthetic placeholder audio (Piper TTS, 904 voices, simulated distance, echo and noise) with the `147_0_` prefix, so the wake word and own voice code can be built before the real recordings exist. These files never go into results.
 
 Laptop tip: on a laptop with an NVIDIA GPU but no CUDA libraries, TensorFlow tries the GPU during TFLite conversion and `test_baseline.py::test_tflite_matches_pytorch` fails ("Error loading CUDA libraries") while `test_export.py` hangs. Hide the GPU: `CUDA_VISIBLE_DEVICES=-1 python -m pytest -m "not device and not gpu"` (86 passed, 3 skipped in about 20 s).
+
+## Runtime without torch (2026-12-02)
+`src/encoder/exits.py` imports torch, and the runtime only needed its four decision constants, so importing the pipeline or bench_exits loaded all of torch (279 MB RSS after import on the laptop, against 28 MB without it). The constants are now in `src/encoder/decisions.py` (no torch), `exits.py` re-exports them for training code, and `tests/test_runtime_no_torch.py` checks that the runtime modules import neither torch nor tensorflow. On the Pi, torch is not installed, so before this change `bench_exits.py` and the live pipeline would have crashed there.
+
+`python -m src.runtime.pipeline ... --dry_run` runs the live pipeline with a printed in-memory broker instead of MQTT, so the whole system (mic, wake word, encoder, policy, registry check) can be tried on a laptop without mosquitto.

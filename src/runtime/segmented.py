@@ -1,7 +1,7 @@
 """Runs the exported segments one at a time. A segment only runs when the policy asks for its exit."""
 import numpy as np
 
-from src.encoder.exits import CONTINUE, NO_OPTION
+from src.encoder.decisions import CONTINUE, NO_OPTION
 from src.runtime.tflite_runner import Segment
 
 SLICES = ["action", "obj", "location", "slot", "decision"]

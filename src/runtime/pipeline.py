@@ -1,6 +1,7 @@
 """On device pipeline: mic -> wake word -> segmented encoder + exit policy -> registry check -> actuator.
 
 usage (on the pi): python -m src.runtime.pipeline --wake export/wakeword_int8.tflite --seg_dir export
+laptop, no broker: python -m src.runtime.pipeline --seg_dir export/lam10 --device_cfg configs/device_laptop.yaml --dry_run
 """
 import argparse
 import time
@@ -11,7 +12,7 @@ import yaml
 from src.actuators.registry import intent_to_command
 from src.audio.features import clip_features
 from src.audio.labels import invert, load_label_maps
-from src.encoder.exits import ACT
+from src.encoder.decisions import ACT
 from src.encoder.policy import run_policy
 from src.runtime.segmented import SegmentedEncoder
 from src.runtime.tflite_runner import Segment
@@ -89,12 +90,23 @@ if __name__ == "__main__":
     ap.add_argument("--labels", default="data/prepared/fsc_labels.json")
     ap.add_argument("--enc_cfg", default="configs/train_encoder.yaml")
     ap.add_argument("--device_cfg", default="configs/device.yaml")
+    ap.add_argument("--dry_run", action="store_true",
+                    help="no mqtt broker: validated commands are printed instead of sent (laptop testing)")
+    ap.add_argument("--wake_thresh", type=float, default=0.5)
     args = ap.parse_args()
     dev = yaml.safe_load(open(args.device_cfg))
     enc_cfg = yaml.safe_load(open(args.enc_cfg))
     seg_paths = sorted(glob.glob(f"{args.seg_dir}/seg*_int8.tflite"))
+    if args.dry_run:
+        from src.actuators.client import ActuatorClient
+        from src.actuators.mock import MockBroker
+        broker = MockBroker()
+        broker.subscribe("", lambda topic, payload: print(f"[dry run] would publish {topic} {payload}"))
+        client = ActuatorClient(broker, dev["actuators"]["mqtt"]["topic_prefix"])
+    else:
+        client = client_from_config(dev)
     pipe = Pipeline(Segment(args.wake, n_threads=dev["n_threads"]), SegmentedEncoder(seg_paths, dev["n_threads"]),
-                    load_label_maps(args.labels), client_from_config(dev), enc_cfg, enc_cfg["audio"])
+                    load_label_maps(args.labels), client, enc_cfg, enc_cfg["audio"], args.wake_thresh)
     with MicStream(dev["mic"]) as mic:
         print("listening...")
         pipe.run_live(mic)

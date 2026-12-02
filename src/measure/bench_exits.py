@@ -23,7 +23,7 @@ import yaml
 
 from src.audio.features import clip_features, load_wav
 from src.audio.labels import load_label_maps
-from src.encoder.exits import ACT
+from src.encoder.decisions import ACT
 from src.encoder.policy import run_policy
 from src.measure.common import new_run_dir, pin_threads, write_csv
 from src.measure.latency import measure_latency

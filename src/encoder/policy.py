@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from src.encoder.exits import ACT, CONTINUE, REJECT
+from src.encoder.decisions import ACT, CONTINUE, REJECT
 
 
 @dataclass

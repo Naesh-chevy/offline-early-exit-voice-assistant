@@ -232,20 +232,13 @@ pi$ uv venv --python 3.11 --system-site-packages .venv311 && source .venv311/bin
 pi$ uv pip install -r requirements-device.txt pytest
 ```
 
-### Possible error: `No module named 'torch'` (deal with it when you see it)
+### torch is not needed on the Pi
 
-Set up everything as written. Don't install torch or change any code in advance.
-The code suggests this error may appear: `src/encoder/exits.py` does `import torch`, the runtime
-(`pipeline.py`, `segmented.py`) imports from that file, and `requirements-device.txt` doesn't install torch.
-`tests/test_export.py` and `tests/test_measure.py` also import torch.
-
-If you actually get the error, copy the full traceback into `results/pi_problems.md` (it goes in the A8
-"problems" list). Then pick one of these:
-- **Code fix (better for the results):** move `ACT`, `CONTINUE`, `REJECT` and `NO_OPTION` into a module that
-  doesn't use torch, and import them from there. Importing torch adds roughly 100 MB to the process's memory,
-  which would inflate the peak RSS we report for the pipeline.
-- **Stopgap:** `pip install torch --index-url https://download.pytorch.org/whl/cpu` (an aarch64 wheel exists).
-  This gets you unblocked, but don't report pipeline memory numbers measured with torch loaded.
+The runtime (pipeline, segmented encoder, policy, `bench.py`, `bench_exits.py`) imports no torch and no
+tensorflow; the decision constants live in `src/encoder/decisions.py`, and `tests/test_runtime_no_torch.py`
+checks this. Don't install torch on the Pi: it would add about 250 MB to the measured memory.
+`tests/test_export.py` and parts of `tests/test_measure.py` need torch, so they only run on the laptop.
+If you still see `No module named 'torch'`, copy the traceback into `results/pi_problems.md`.
 
 ---
 
@@ -370,7 +363,7 @@ pi$ python -m src.actuators.gpio &                           # listener
 pi$ mosquitto_pub -t home/kitchen_lights/set -m '{"action":"on","value":null}'
 pi$ mosquitto_pub -t home/kitchen_lights/set -m '{"action":"off","value":null}'
 ```
-Live demo (A7). If it fails on importing torch, see §5:
+Live demo (A7):
 ```bash
 pi$ python -m src.runtime.pipeline --seg_dir export/lam10
 # say: "marvin ... turn on the kitchen lights"
