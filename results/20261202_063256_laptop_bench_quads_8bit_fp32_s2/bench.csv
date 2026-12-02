@@ -1,0 +1,2 @@
+model,rss_idle_mb,runs,mean_ms,p50_ms,p90_ms,p99_ms,peak_rss_mb,rss_delta_mb,energy_mj,avg_power_mw,energy_source,git_hash,target,machine,os,governor,temp_c
+laptop_bench_quads_8bit_fp32_s2,29.07421875,100,13.744956559676211,13.373050995141966,14.886413995554904,16.396004996131524,106.29296875,0.5625,not measured,not measured,none,d78f403,laptop,x86_64,Linux-6.18.7-76061807-generic-x86_64-with-glibc2.39,performance,69.0
