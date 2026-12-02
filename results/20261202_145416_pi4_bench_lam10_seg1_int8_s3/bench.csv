@@ -1,0 +1,2 @@
+model,rss_idle_mb,runs,mean_ms,p50_ms,p90_ms,p99_ms,peak_rss_mb,rss_delta_mb,energy_mj,avg_power_mw,energy_source,git_hash,target,machine,os,governor,temp_c
+pi4_bench_lam10_seg1_int8_s3,28.9765625,100,78.3353961899229,78.30320649964051,78.5628322998491,78.82108374999916,61.546875,1.7265625,not measured,not measured,none,68f87ed,pi4,aarch64,Linux-6.18.65+rpt-rpi-v8-aarch64-with-glibc2.41,performance,73.5

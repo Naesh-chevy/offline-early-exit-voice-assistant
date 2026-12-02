@@ -294,7 +294,20 @@ pi$ python -c "import sounddevice as s; print(s.query_devices())"
 ```
 If the USB mic isn't the default (`>` marker), set `mic.device_index` in `configs/device.yaml` to its number.
 
-**Check:** `python -m pytest -m device -v -k mic` passes.
+If `test_mic_records_one_second` fails with `PortAudioError ... Invalid sample rate`, the mic only does 48 kHz
+(check `cat /proc/asound/<card>/stream0`). PortAudio does not resample, so make the ALSA default device a `plug`
+that does (use the card *name* from `arecord -l`, here `Audio`, so it survives renumbering):
+```bash
+pi$ cat > ~/.asoundrc <<'EOF'
+pcm.!default { type asym; capture.pcm "usbmic"; playback.pcm "usbspk" }
+pcm.usbmic { type plug; slave.pcm "hw:CARD=Audio,DEV=0" }
+pcm.usbspk { type plug; slave.pcm "hw:CARD=Audio,DEV=0" }
+ctl.!default { type hw; card Audio }
+EOF
+```
+Leave `mic.device_index: null`; sounddevice then picks `default`.
+
+**Check:** `python -m pytest tests/test_mic.py -v` passes (plain `-m device` can't collect on the Pi, see `results/pi_problems.md`).
 
 ---
 
@@ -407,17 +420,18 @@ pi$ sudo systemctl restart mosquitto
 Presentation is **Dec 9**. Working target: everything below done by **Dec 5**, which leaves Dec 6 to 8 to put
 the slides together and do re-runs.
 
-- [ ] §1–4 Pi flashed, on a network, SSH works, mosquitto running
-- [ ] §5 venv + `ai-edge-litert` imports (if not, tell Panashe)
-- [ ] First `python -m src.runtime.pipeline --seg_dir export/lam10` run: note any error (e.g. torch) in `results/pi_problems.md`
-- [ ] §6 models, labels, 200-clip subset, QUADS model in place
-- [ ] §7 mic records; §9a single LED toggles
-- [ ] A4 `pytest -m device -v`: record pass/fail per test
+- [x] §1–4 Pi flashed, on a network, SSH works, mosquitto running (2026-12-02)
+- [x] §5 venv + `ai-edge-litert` imports (2.4.1 has a cp313 aarch64 wheel, no 3.11 fallback needed)
+- [x] First `python -m src.runtime.pipeline --seg_dir export/lam10` run: runs, no torch error; problems in `results/pi_problems.md`
+- [x] §6 models, labels, 200-clip subset, QUADS model in place
+- [x] §7 mic records (48 kHz-only mics need the `~/.asoundrc` fix in §7)
+- [ ] §9a single LED toggles
+- [x] A4 device tests: mic and light toggle pass; the two in `test_export.py`/`test_measure.py` can't be collected without torch (see `results/pi_problems.md`)
 - [ ] A5.1 PR: `__main__` for `src/actuators/gpio.py`
 - [ ] A5.4 room noise wav → Role C
-- [ ] A6 + A5.3 in one go: `bash src/measure/run_suite.sh pi4 configs/device.yaml` (3 sessions of every model,
-      then bench_exits for λ=10 and λ=5). Then `python -m src.measure.project_pi4 --laptop_exits results/*_laptop_bench_exits_lam*/bench_exits_summary.csv --measured results`
-      to put the real Pi numbers next to the projections in `results_147_0/pi4_projected.csv`
+- [x] A6 + A5.3 in one go: `bash src/measure/run_suite.sh pi4 configs/device.yaml` (3 sessions of every model,
+      then bench_exits for λ=10 and λ=5). Then `python -m src.measure.summarize_pi4` writes the measured tables
+      `results/pi4_summary.csv` and `results/pi4_exits_summary.csv` (laptop numbers next to them for comparison)
 - [ ] §9b strip + MOSFET wired, photo + diagram
 - [ ] A5.2 PR: systemd services in `docs/systemd/`
 - [ ] A7 demo video

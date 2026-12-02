@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# All device measurements in one go (TEAM_TASKS A6 + A5.3), with run names that project_pi4.py understands.
+# All device measurements in one go (TEAM_TASKS A6 + A5.3), with run names that summarize_pi4.py understands.
 #
 #   laptop:  bash src/measure/run_suite.sh laptop configs/device_laptop.yaml
 #   pi 4:    bash src/measure/run_suite.sh pi4 configs/device.yaml        (inside tmux, after docs/PI_SETUP.md section 8)

@@ -1,0 +1,10 @@
+model,sessions,p50_ms,p50_min_ms,p50_max_ms,p90_ms,p99_ms,peak_rss_mb,macs_m,gmac_per_s,laptop_p50_ms,pi4_over_laptop,max_temp_c,governor,energy,source_git_hash,summary_git_hash
+naive_fp32,3,188.72,186.08,192.48,190.82,209.18,112.6,1663.8,8.82,13.36,14.1,72.1,performance,not measured,68f87ed,68f87ed
+quads_8bit_fp32,3,192.92,188.92,194.13,194.87,204.95,112.6,1663.8,8.62,13.36,14.4,76.0,performance,not measured,68f87ed,68f87ed
+wakeword_int8,3,3.43,3.42,3.43,3.47,3.5,51.7,,,0.24,14.6,72.1,performance,not measured,68f87ed,68f87ed
+lam10_seg1_int8,3,78.3,78.1,78.64,78.56,86.83,61.6,894.6,11.42,10.13,7.7,73.5,performance,not measured,68f87ed,68f87ed
+lam10_seg2_int8,3,45.32,45.23,45.58,45.42,46.7,56.7,384.6,8.49,5.88,7.7,72.1,performance,not measured,68f87ed,68f87ed
+lam10_seg3_int8,3,33.42,33.4,33.48,33.52,34.23,56.7,384.6,11.51,4.23,7.9,73.5,performance,not measured,68f87ed,68f87ed
+lam5_seg1_int8,3,81.19,81.02,81.33,81.47,82.51,61.4,894.6,11.02,10.55,7.7,72.1,performance,not measured,68f87ed,68f87ed
+lam5_seg2_int8,3,45.46,45.27,45.69,45.57,50.33,56.7,384.6,8.46,5.87,7.7,72.1,performance,not measured,68f87ed,68f87ed
+lam5_seg3_int8,3,45.11,44.99,45.14,45.24,45.44,56.6,384.6,8.53,5.84,7.7,71.1,performance,not measured,68f87ed,68f87ed

@@ -5,6 +5,7 @@ psutil
 ai-edge-litert
 paho-mqtt
 sounddevice
+soundfile
 gpiozero
 lgpio
 smbus2

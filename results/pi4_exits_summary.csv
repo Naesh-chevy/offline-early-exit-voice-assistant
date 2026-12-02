@@ -1,0 +1,7 @@
+system,seg_dir,n_clips,wrong_action_rate,reject_rate,acc_when_acted,mean_exit,exit_counts,enc_mean_ms,enc_p50_ms,enc_p90_ms,feat_p50_ms,laptop_enc_mean_ms,laptop_wrong_action_rate,max_temp_c,governor,source_git_hash,summary_git_hash
+early_exit_reject,export/lam10,200,0.0,0.015,1.0,2.7,0/60/140,147.6,157.55,157.78,11.43,19.45,0.0,77.9,performance,68f87ed,68f87ed
+full_encoder_reject,export/lam10,200,0.0,0.02,1.0,3.0,0/0/200,157.6,157.63,157.83,11.43,20.75,0.0,77.9,performance,68f87ed,68f87ed
+naive_fp32,export/naive_fp32.tflite,200,0.005,0.0,0.995,3.0,0/0/200,191.95,192.4,193.66,11.43,13.6,0.005,77.9,performance,68f87ed,68f87ed
+early_exit_reject,export/lam5,200,0.01,0.005,0.9899497487437185,2.505,0/99/101,150.12,171.98,172.46,15.21,19.73,0.01,78.9,performance,68f87ed,68f87ed
+full_encoder_reject,export/lam5,200,0.01,0.01,0.98989898989899,3.0,0/0/200,172.37,172.36,172.53,15.21,22.64,0.01,78.9,performance,68f87ed,68f87ed
+naive_fp32,export/naive_fp32.tflite,200,0.005,0.0,0.995,3.0,0/0/200,193.36,193.36,194.25,15.21,13.6,0.005,78.9,performance,68f87ed,68f87ed
