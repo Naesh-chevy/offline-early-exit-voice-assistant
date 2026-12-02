@@ -1,4 +1,4 @@
-# Handoff to Role C (Zoya): placeholder audio, laptop data, projected Pi 4 data
+# Handoff to Role C: placeholder audio, laptop data, projected Pi 4 data
 
 From Jaideep (Role A), 2026-12-02. This gives you everything to build and test the wake word sweep, the own voice
 evaluation and the pipeline tests now, before the real recordings and the Pi numbers exist. Three kinds of data,

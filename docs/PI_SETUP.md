@@ -386,7 +386,7 @@ pi$ python -m src.runtime.pipeline --seg_dir export/lam10
 | Browse the Pi's files like a local folder | `laptop$ mkdir -p ~/pi && sshfs pi:offline-early-exit-voice-assistant ~/pi` (`sudo apt install sshfs`) |
 | Listen to the Pi mic live on the laptop | `laptop$ ssh pi 'arecord -D plughw:1,0 -f S16_LE -r 16000 -c 1' \| aplay -f S16_LE -r 16000 -c 1` |
 | Watch MQTT commands from the laptop | Allow LAN clients on the Pi (below), then `laptop$ mosquitto_sub -h ee-pi.local -t 'home/#' -v` |
-| 1 to 2 h room noise for Zoya (A5.4) | `pi$ tmux new -s noise` → `arecord -D plughw:1,0 -f S16_LE -r 16000 -c 1 -d 7200 ~/room_noise.wav` (~230 MB) |
+| 1 to 2 h room noise for Role C (A5.4) | `pi$ tmux new -s noise` → `arecord -D plughw:1,0 -f S16_LE -r 16000 -c 1 -d 7200 ~/room_noise.wav` (~230 MB) |
 
 Mosquitto 2.x only accepts connections from the Pi itself by default. To let the laptop connect (only do this
 on a hotspot, home network or the direct cable, never on a public network):
@@ -421,7 +421,7 @@ the slides together and do re-runs.
 - [ ] §7 mic records; §9a single LED toggles
 - [ ] A4 `pytest -m device -v`: record pass/fail per test
 - [ ] A5.1 PR: `__main__` for `src/actuators/gpio.py`
-- [ ] A5.4 room noise wav → Zoya
+- [ ] A5.4 room noise wav → Role C
 - [ ] A6 + A5.3 in one go: `bash src/measure/run_suite.sh pi4 configs/device.yaml` (3 sessions of every model,
       then bench_exits for λ=10 and λ=5). Then `python -m src.measure.project_pi4 --laptop_exits results/*_laptop_bench_exits_lam*/bench_exits_summary.csv --measured results`
       to put the real Pi numbers next to the projections in `docs/projections/pi4_projected.csv`
