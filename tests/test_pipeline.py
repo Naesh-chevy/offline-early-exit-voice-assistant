@@ -60,3 +60,33 @@ def test_unknown_device_is_blocked_by_registry():
     pipe, broker = make(FakeEncoder(0, 1, 2))     # lights in the washroom, no such device
     info = pipe.handle_utterance(np.zeros(64000, dtype=np.float32))
     assert not info["sent"] and broker.messages == []
+
+
+class FakeMic:
+    """Ring always has a second of audio until cleared; counts clears."""
+
+    def __init__(self):
+        self.speech, self.sink, self.cleared = False, None, 0
+        mic = self
+
+        class Ring:
+            def read_last(self, n):
+                return np.zeros(n, dtype=np.float32)
+
+            def clear(self):
+                mic.cleared += 1
+        self.ring = Ring()
+
+
+def test_live_loop_clears_buffer_after_each_command(monkeypatch):
+    import src.runtime.pipeline as P
+    monkeypatch.setattr(P.time, "sleep", lambda s: None)
+    pipe, _ = make(FakeEncoder(0, 1, 0))
+    monkeypatch.setattr(pipe, "wake_prob", lambda w: 0.99)
+    handled = []
+    monkeypatch.setattr(pipe, "handle_utterance", lambda w: handled.append(len(w)) or {"decision": "act"})
+    clock = iter(range(0, 1000, 2))                  # each time() call moves 2 s on, so listening ends at once
+    monkeypatch.setattr(P.time, "time", lambda: next(clock))
+    mic = FakeMic()
+    pipe.run_live(mic, max_utts=2, cooldown_s=0)
+    assert len(handled) == 2 and mic.cleared == 2 and mic.sink is None

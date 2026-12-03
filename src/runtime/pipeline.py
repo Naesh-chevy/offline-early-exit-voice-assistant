@@ -58,14 +58,22 @@ class Pipeline:
         info["sent"], info["why"] = self.client.send(cmd)   # registry check happens inside send
         return info
 
-    def run_live(self, mic, max_utts: int | None = None, listen_s: float = 4.0) -> None:
-        """Poll the ring buffer for the wake word, then record up to listen_s and handle it."""
+    def run_live(self, mic, max_utts: int | None = None, listen_s: float = 4.0, cooldown_s: float = 1.0) -> None:
+        """Poll the ring buffer for the wake word, then record up to listen_s and handle it.
+
+        After each command: wait cooldown_s, then clear the ring buffer, so the end of the command (or a false wake
+        inside it) can't trigger the next round. The wake word needs a full second of fresh audio again.
+        """
         sr, n_done = self.audio["sample_rate"], 0
         while max_utts is None or n_done < max_utts:
             time.sleep(0.25)
             last = mic.ring.read_last(sr)
-            if len(last) < sr or self.wake_prob(last) < self.wake_thresh:
+            if len(last) < sr:
                 continue
+            p_wake = self.wake_prob(last)
+            if p_wake < self.wake_thresh:
+                continue
+            print(f"wake word (p={p_wake:.2f}), listening for the command...", flush=True)
             mic.sink = []
             t0 = time.time()
             while time.time() - t0 < listen_s:
@@ -74,8 +82,10 @@ class Pipeline:
                     break
             wave = np.concatenate(mic.sink) if mic.sink else np.zeros(1, dtype=np.float32)
             mic.sink = None
-            print(self.handle_utterance(wave))
+            print(self.handle_utterance(wave), flush=True)
             n_done += 1
+            time.sleep(cooldown_s)
+            mic.ring.clear()
 
 
 if __name__ == "__main__":
@@ -93,6 +103,8 @@ if __name__ == "__main__":
     ap.add_argument("--dry_run", action="store_true",
                     help="no mqtt broker: validated commands are printed instead of sent (laptop testing)")
     ap.add_argument("--wake_thresh", type=float, default=0.5)
+    ap.add_argument("--cooldown", type=float, default=1.0, help="seconds to wait after each command")
+    ap.add_argument("--no_calibrate", action="store_true", help="keep vad_energy_thresh from the config as is")
     args = ap.parse_args()
     dev = yaml.safe_load(open(args.device_cfg))
     enc_cfg = yaml.safe_load(open(args.enc_cfg))
@@ -108,5 +120,10 @@ if __name__ == "__main__":
     pipe = Pipeline(Segment(args.wake, n_threads=dev["n_threads"]), SegmentedEncoder(seg_paths, dev["n_threads"]),
                     load_label_maps(args.labels), client, enc_cfg, enc_cfg["audio"], args.wake_thresh)
     with MicStream(dev["mic"]) as mic:
-        print("listening...")
-        pipe.run_live(mic)
+        if not args.no_calibrate:
+            print("measuring room noise, stay quiet for 1.5 s...", flush=True)
+            c = mic.calibrate_vad()
+            print(f"room noise rms {c['noise_rms']:.4f}, speech threshold {c['vad_thresh']:.4f} "
+                  f"(config {c['config_thresh']})", flush=True)
+        print("listening... say 'marvin', then the command", flush=True)
+        pipe.run_live(mic, cooldown_s=args.cooldown)

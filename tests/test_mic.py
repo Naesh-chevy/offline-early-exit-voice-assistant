@@ -52,3 +52,23 @@ def test_mic_records_one_second():
     rms = float(np.sqrt(np.mean(audio ** 2)))
     assert len(audio) == cfg["sample_rate"]
     assert rms > 1e-5  # noise floor, a dead/muted mic gives exact zeros
+
+
+def test_ring_clear_forgets_old_audio():
+    ring = RingBuffer(10)
+    ring.write(np.arange(8))
+    ring.clear()
+    assert len(ring.read_last()) == 0
+    ring.write(np.array([5, 6]))
+    assert ring.read_last().tolist() == [5, 6]
+
+
+def test_vad_threshold_sits_above_room_hiss():
+    from src.audio.mic import vad_threshold_from_noise
+    rng = np.random.default_rng(0)
+    hiss = (rng.standard_normal(16000) * 0.008).astype(np.float32)   # rms ~0.008, like the pi usb mic
+    th = vad_threshold_from_noise(hiss, 480, base=0.01)
+    assert 0.015 < th < 0.03
+    assert vad_threshold_from_noise(np.zeros(16000, np.float32), 480, base=0.01) == 0.01   # never below config
+    loud = (rng.standard_normal(16000) * 0.05).astype(np.float32)
+    assert vad_threshold_from_noise(loud, 480, base=0.01) == 0.04                           # never above ceiling

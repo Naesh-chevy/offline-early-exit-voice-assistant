@@ -79,3 +79,24 @@ def test_light_toggles():
     time.sleep(0.5)
     act.apply(Command("kitchen_lights", "off"))
     assert act.light.value == 0.0
+
+
+class FakeLed:
+    def __init__(self):
+        self.light = type("L", (), {"value": 0.0})()
+
+    def apply(self, cmd):
+        from src.actuators.gpio import GpioActuators
+        GpioActuators.apply(self, cmd)   # same apply logic, fake light instead of gpiozero
+
+
+def test_listener_switches_led_and_rejects_bad_messages():
+    from src.actuators.gpio import handle_message
+    act = FakeLed()
+    assert handle_message(act, "home/kitchen_lights/set", '{"action": "on", "value": null}') == "kitchen_lights on"
+    assert act.light.value == 1.0
+    assert handle_message(act, "home/kitchen_lights/set", b'{"action": "off", "value": null}') == "kitchen_lights off"
+    assert act.light.value == 0.0
+    assert handle_message(act, "home/washroom_lights/set", '{"action": "on"}').startswith("rejected")
+    assert handle_message(act, "home/kitchen_lights/set", "not json").startswith("rejected")
+    assert act.light.value == 0.0
