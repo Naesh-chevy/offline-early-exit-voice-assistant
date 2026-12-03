@@ -128,3 +128,8 @@ Laptop tip: on a laptop with an NVIDIA GPU but no CUDA libraries, TensorFlow tri
 - Every live run writes `results/<YYYYmmdd_HHMMSS>_live_session/`: `timeline.txt` (every wake check every 0.25 s with seconds of audio in the buffer and p(marvin), checks above the threshold marked `<<< ABOVE`, then the command, LED state, cooldown and buffer clear), `wake_log.csv`, `events.csv` and `session.wav` (git ignores the wav). `--no_log` turns it off.
 - `--replay file.wav` plays a 16 kHz wav into the live loop in real time instead of the mic, so a recorded session can be rerun with other thresholds or cooldowns.
 - First replay of a real Pi take (gain 71 %): the wake word fired on "turn off the bedroom lights" (p 0.60, threshold 0.5) and the tail was heard as "bedroom lights on". After a real "marvin" listening stopped after 1.0 s because the command had not started yet. Both are tuning items: `--wake_thresh` and the 1 s "speech over" grace in `run_live`.
+
+## Beep on the wake word and the two demo scripts (2026-12-03)
+- `src/audio/beep.py` plays a 140 ms rising beep on the default output (the AB13X usb earphone on the pi) from a background thread with its own output stream. Checked on the pi with the mic stream open: no capture gaps or overflow flags, the beep leaks into the mic at about 0.004 rms, under the 0.01 speech threshold.
+- `scripts/marvin_practice.sh` (`src.runtime.marvin_practice`): wake word only. Beeps when "marvin" is accepted, prints near misses (p 0.2 up to the threshold), logs every check to `results/<stamp>_marvin_practice/`.
+- `scripts/live_demo.sh`: the full pipeline with `--beep` and `export/lam10`. Needs the LED listener (`python -m src.actuators.gpio`) in another terminal.

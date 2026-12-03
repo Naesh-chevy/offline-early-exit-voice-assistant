@@ -28,11 +28,7 @@ class Pipeline:
         self.wake_thresh = wake_thresh
 
     def wake_prob(self, wave_1s: np.ndarray) -> float:
-        a = self.audio
-        mel = clip_features(wave_1s, 1.0, a["n_mels"], a["n_fft"], a["hop"], a["sample_rate"])
-        logits = self.wake.run(mel.reshape(1, *mel.shape, 1))[0][0]
-        e = np.exp(logits - logits.max())
-        return float(e[1] / e.sum())
+        return wake_probability(self.wake, wave_1s, self.audio)
 
     def handle_utterance(self, wave: np.ndarray) -> dict:
         """Run the encoder + policy on one command clip and, if it acts, send the command."""
@@ -59,7 +55,7 @@ class Pipeline:
         return info
 
     def run_live(self, mic, max_utts: int | None = None, listen_s: float = 4.0, cooldown_s: float = 1.0,
-                 log=None) -> None:
+                 log=None, beeper=None) -> None:
         """Poll the ring buffer for the wake word, then record up to listen_s and handle it.
 
         After each command: wait cooldown_s, then clear the ring buffer, so the end of the command (or a false wake
@@ -82,6 +78,8 @@ class Pipeline:
                 log.poll(1.0, p_wake)
             if p_wake < self.wake_thresh:
                 continue
+            if beeper:
+                beeper.beep()
             print(f"\n{stamp()}WAKE  p(marvin)={p_wake:.2f}  -> listening for the command ...", flush=True)
             if log:
                 log.event("wake", f"p={p_wake:.3f}", p_wake=round(p_wake, 3))
@@ -110,6 +108,14 @@ class Pipeline:
             print(f"{stamp()}{msg}", flush=True)
             if log:
                 log.event("buffer_cleared", msg, cooldown_s=cooldown_s)
+
+
+def wake_probability(wake, wave_1s: np.ndarray, a: dict) -> float:
+    """p(marvin) for the last second of audio."""
+    mel = clip_features(wave_1s, 1.0, a["n_mels"], a["n_fft"], a["hop"], a["sample_rate"])
+    logits = wake.run(mel.reshape(1, *mel.shape, 1))[0][0]
+    e = np.exp(logits - logits.max())
+    return float(e[1] / e.sum())
 
 
 def describe(info: dict, seconds: float) -> str:
@@ -150,6 +156,7 @@ if __name__ == "__main__":
     ap.add_argument("--cooldown", type=float, default=1.0, help="seconds to wait after each command")
     ap.add_argument("--no_calibrate", action="store_true", help="keep vad_energy_thresh from the config as is")
     ap.add_argument("--no_log", action="store_true", help="no results/<stamp>_live_session/ folder")
+    ap.add_argument("--beep", action="store_true", help="beep on the earphone / speaker when the wake word is heard")
     ap.add_argument("--replay", default=None, help="play this 16 kHz wav as the mic (testing without speaking)")
     args = ap.parse_args()
     dev = yaml.safe_load(open(args.device_cfg))
@@ -190,7 +197,11 @@ if __name__ == "__main__":
                     log.event("calibration", f"noise rms {c['noise_rms']:.4f}, speech threshold {c['vad_thresh']:.4f}",
                               **c)
             print("listening... say 'marvin', then the command  (Ctrl+C to stop)", flush=True)
-            pipe.run_live(mic, cooldown_s=args.cooldown, log=log)
+            beeper = None
+            if args.beep:
+                from src.audio.beep import Beeper
+                beeper = Beeper(sample_rate=dev["mic"]["sample_rate"])
+            pipe.run_live(mic, cooldown_s=args.cooldown, log=log, beeper=beeper)
         except KeyboardInterrupt:
             print("\nstopped", flush=True)
         finally:

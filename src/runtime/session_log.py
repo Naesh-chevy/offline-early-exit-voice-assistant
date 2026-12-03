@@ -1,6 +1,6 @@
 """Log of one live session, so the wake word, the 1 s refill of the buffer and the cooldown can be checked afterwards.
 
-results/<stamp>_live_session/
+results/<stamp>_live_session/   (marvin_practice.py writes <stamp>_marvin_practice/, same files)
   timeline.txt   every wake check (time, seconds of audio in the buffer, p(marvin)), wake detections marked
                  with <<<, the command, the LED state the listener reported, cooldown and buffer clears
   wake_log.csv   the same wake checks as a table (t_s, buffered_s, p_wake, above_thresh) for plots and tuning
@@ -17,9 +17,10 @@ import numpy as np
 
 
 class SessionLog:
-    def __init__(self, root: str = "results", wake_thresh: float = 0.5, sample_rate: int = 16000):
+    def __init__(self, root: str = "results", wake_thresh: float = 0.5, sample_rate: int = 16000,
+                 kind: str = "live_session"):
         stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        self.dir = Path(root) / f"{stamp}_live_session"
+        self.dir = Path(root) / f"{stamp}_{kind}"
         self.dir.mkdir(parents=True, exist_ok=True)
         self.thresh, self.sr = wake_thresh, sample_rate
         self.t0 = time.monotonic()
