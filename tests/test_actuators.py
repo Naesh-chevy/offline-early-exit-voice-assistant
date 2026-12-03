@@ -82,21 +82,40 @@ def test_light_toggles():
 
 
 class FakeLed:
-    def __init__(self):
-        self.light = type("L", (), {"value": 0.0})()
-
-    def apply(self, cmd):
-        from src.actuators.gpio import GpioActuators
-        GpioActuators.apply(self, cmd)   # same apply logic, fake light instead of gpiozero
+    def __init__(self, pin):
+        self.pin, self.value = pin, 0.0
 
 
 def test_listener_switches_led_and_rejects_bad_messages():
-    from src.actuators.gpio import handle_message
-    act = FakeLed()
-    assert handle_message(act, "home/kitchen_lights/set", '{"action": "on", "value": null}') == "kitchen_lights on"
-    assert act.light.value == 1.0
-    assert handle_message(act, "home/kitchen_lights/set", b'{"action": "off", "value": null}') == "kitchen_lights off"
+    from src.actuators.gpio import GpioActuators, handle_message
+    act = GpioActuators({"led_pin": 18}, led_factory=FakeLed)
+    assert handle_message(act, "home/kitchen_lights/set", '{"action": "on", "value": null}').startswith("kitchen_lights on")
+    assert act.light.value == 1.0 and act.state["kitchen_lights"] == "on"
+    assert handle_message(act, "home/kitchen_lights/set", b'{"action": "off", "value": null}').startswith("kitchen_lights off")
     assert act.light.value == 0.0
     assert handle_message(act, "home/washroom_lights/set", '{"action": "on"}').startswith("rejected")
     assert handle_message(act, "home/kitchen_lights/set", "not json").startswith("rejected")
     assert act.light.value == 0.0
+
+
+def test_each_room_keeps_its_own_state_and_pin():
+    from src.actuators.gpio import GpioActuators
+    cfg = {"led_pin": 18, "room_led_pins": {"kitchen_lights": 17, "bedroom_lights": 27, "livingroom_lights": None}}
+    act = GpioActuators(cfg, led_factory=FakeLed)
+    assert act.pin_of == {"kitchen_lights": 17, "bedroom_lights": 27, "livingroom_lights": 18}
+    act.apply(Command("kitchen_lights", "on"))
+    act.apply(Command("bedroom_lights", "on"))
+    act.apply(Command("bedroom_lights", "off"))
+    assert act.state == {"kitchen_lights": "on", "bedroom_lights": "off", "livingroom_lights": "off"}
+    assert (act.leds[17].value, act.leds[27].value, act.leds[18].value) == (1.0, 0.0, 0.0)
+    assert act.summary() == "kitchen=on bedroom=off livingroom=off (pins 17/27/18)"
+
+
+def test_one_shared_led_follows_the_last_command_but_rooms_keep_state():
+    from src.actuators.gpio import GpioActuators
+    act = GpioActuators({"led_pin": 18}, led_factory=FakeLed)
+    assert list(act.leds) == [18]
+    act.apply(Command("kitchen_lights", "on"))
+    act.apply(Command("livingroom_lights", "off"))
+    assert act.leds[18].value == 0.0
+    assert act.state["kitchen_lights"] == "on" and act.state["livingroom_lights"] == "off"
