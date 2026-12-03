@@ -16,6 +16,7 @@ on the Pi. Older status: `docs/milestones.md` (2026-11-03).
 | Live pipeline | ✅ correct on 5/5 recorded commands after lowering the mic gain (2026-12-03); live voice → LED run still to do |
 | LED wiring, GPIO listener (A5.1) | ✅ one LED on GPIO 18; listener switches it on MQTT messages and reports the room states back |
 | Wake word beep, practice and demo scripts, session logs | ✅ 2026-12-03, see "Live demo bring-up" |
+| Phone hotspot as second Wi-Fi (NetworkManager profile, lower priority than home Wi-Fi) | ✅ tested 2026-12-03: joined, 0 % ping loss, switched back |
 | One LED per room, systemd (A5.2), energy, demo video | ⏳ next |
 
 ## Setup in short (and why)
@@ -190,7 +191,7 @@ Everything else is refused after the model, e.g. washroom lights (no such device
 
 1. Live voice → LED run with `scripts/live_demo.sh`; check the timeline against what was said.
 2. End-to-end command-to-light latency from the session log.
-3. Heatsink or fan; energy with an INA226 or power meter; systemd services; demo video; phone hotspot as second Wi-Fi.
+3. Heatsink or fan; energy with an INA226 or power meter; systemd services; demo video.
 4. `pytest.importorskip("torch")` in the torch-importing test files.
 
 ## Reproduce
