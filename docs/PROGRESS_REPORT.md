@@ -1,4 +1,4 @@
-# Progress report: Raspberry Pi 4B bring-up and measured results (2026-12-02)
+# Progress report: Raspberry Pi 4B bring-up, measured results and live demo (2026-12-02, updated 2026-12-03)
 
 Role A (device). Branch `laptop-and-pi4b-bench`. This replaces the earlier Pi 4 projections with numbers measured
 on the Pi. Older status: `docs/milestones.md` (2026-11-03).
@@ -13,8 +13,10 @@ on the Pi. Older status: `docs/milestones.md` (2026-11-03).
 | Microphone (§7) | ✅ records; 48 kHz-only USB mic needs the ALSA fix in §7 |
 | Tests on the Pi | ✅ 41 passed, 3 skipped (datasets), 0 failed |
 | Benchmarks A6 + A5.3 | ✅ measured, see below |
-| Live pipeline | ⚠️ runs end to end, but rejects real commands from the earphone mic |
-| LED / MOSFET wiring, GPIO listener (A5.1), systemd (A5.2), energy, demo video | ⏳ next |
+| Live pipeline | ✅ correct on 5/5 recorded commands after lowering the mic gain (2026-12-03); live voice → LED run still to do |
+| LED wiring, GPIO listener (A5.1) | ✅ one LED on GPIO 18; listener switches it on MQTT messages and reports the room states back |
+| Wake word beep, practice and demo scripts, session logs | ✅ 2026-12-03, see "Live demo bring-up" |
+| One LED per room, systemd (A5.2), energy, demo video | ⏳ next |
 
 ## Setup in short (and why)
 
@@ -109,13 +111,87 @@ earphone mic, the first run produced 119 decisions for about 9 spoken commands (
 - **Loop issue:** room hiss (RMS ≈ 0.008) sits at the VAD threshold (0.01). Every capture runs the full 4 s, and a false
   wake trigger restarts the loop.
 
+## Live demo bring-up (2026-12-03)
+
+### Microphone gain
+The USB earphone mic (AB13X) was at full capture gain (+32 dB). Two takes were recorded on the Pi; each
+utterance was cut out and run through the wake word and all three exits:
+
+| Take | Mic gain | Clipping | Commands correct |
+|---|---|---|---|
+| 1 (unprompted) | 100 % (+32 dB) | yes (peak 1.0) | 0 of 2 heard utterances; both rejected |
+| 2 (prompted, mic about 10 cm away) | 71 % (+22 dB) | none (peak 0.48) | 5 of 5 |
+
+Take 2, one phrase every 4 s: "turn on the lights", "turn off the lights", "turn on the kitchen lights",
+"turn off the bedroom lights" and "lights on" were all ACT with the right intent (two at exit 2, three at exit 3).
+"marvin" alone scored p(marvin) = 1.00. The gain is stored with `sudo alsactl store`, so it survives a reboot.
+The bad results on 2026-12-02 were most likely clipping at full gain plus distance from the mic.
+
+### What was added
+- **LED listener reports back.** `python -m src.actuators.gpio` applies `home/<device>/set` and then publishes all
+  room states on `home/status` (retained). The live loop waits up to 1 s for it and prints
+  `LED confirmed by listener: kitchen=ON bedroom=off livingroom=off`, or that the listener did not answer.
+- **One on/off state and pin per room light.** `room_led_pins` in `configs/device.yaml`; `null` means the room uses the
+  shared `led_pin` (18). Today all three rooms drive the one LED, which follows the last command.
+- **Beep on the wake word** (`src/audio/beep.py`), played on the earphone on its own output stream from a background
+  thread. Checked on the Pi with the mic open: no capture gaps or overflow flags; the beep reaches the mic at about
+  0.004 rms, under the 0.01 speech threshold.
+- **Two scripts:** `scripts/marvin_practice.sh` (wake word only: beep on acceptance, near misses printed) and
+  `scripts/live_demo.sh` (full pipeline with the beep).
+- **Session log** for every run: `results/<YYYYmmdd_HHMMSS>_live_session/` (or `_marvin_practice/`) with
+  `timeline.txt` (every wake check each 0.25 s with buffered seconds and p(marvin), checks above the threshold marked,
+  then command, LED state, cooldown and buffer clear), `wake_log.csv`, `events.csv` and `session.wav`.
+- **Replay:** `--replay file.wav` plays a recording into the live loop instead of the mic, so a session can be rerun
+  with other thresholds.
+
+### Known issues (from replaying take 2 through the live loop)
+- **False wake on a command:** "turn off the bedroom lights" scored p(marvin) = 0.60 (threshold 0.5). The loop then
+  heard only the tail and sent `bedroom_lights on`, the wrong action.
+- **Command cut short after the wake word:** listening stops 1.0 s after the wake if no speech has started yet. With a
+  pause after "marvin" the command is missed (rejected, 1.0 s heard).
+- Workaround for the demo: say "marvin, turn on the kitchen lights" as one phrase.
+
+## What the system acts on
+
+Only light commands are acted on. The encoder outputs Fluent Speech Commands labels (action, object, location). There is
+no transcript: the Whisper tiny encoder runs without its decoder, and heads after layers 2, 3 and 4 classify the intent
+directly. `intent_to_command()` in `src/actuators/registry.py` maps the labels to a device:
+
+| Spoken (examples) | action / object / location | Command |
+|---|---|---|
+| "turn on the kitchen lights" | activate / lights / kitchen | `kitchen_lights on` |
+| "turn off the kitchen lights" | deactivate / lights / kitchen | `kitchen_lights off` |
+| "turn on the bedroom lights" | activate / lights / bedroom | `bedroom_lights on` |
+| "turn off the bedroom lights" | deactivate / lights / bedroom | `bedroom_lights off` |
+| "turn on the lights", "lights on" | activate / lights / none | `livingroom_lights on` |
+| "turn off the lights", "lights off" | deactivate / lights / none | `livingroom_lights off` |
+
+Everything else is refused after the model, e.g. washroom lights (no such device), lamp, music, heat, volume.
+
+- **Defined in** `src/actuators/registry.py`: `DEVICES` (devices and allowed actions), `ACTION_MAP` (label pair to
+  action), `DEFAULT_ROOM = "livingroom"` (a command with no room). Pins: `room_led_pins` in `configs/device.yaml`.
+- **Changeable without retraining:** any device built from the model's labels. Actions: activate, deactivate,
+  increase, decrease, bring, change language. Objects: lights, lamp, heat, music, volume, juice, newspaper, shoes,
+  socks, languages. Locations: kitchen, bedroom, washroom, none. Example: add `washroom_lights` to `DEVICES`.
+- **Needs retraining:** any word outside these labels ("living room", "garage", "fan").
+
+## Polishing (come back to these)
+
+1. Wake threshold: tune `--wake_thresh` from the `wake_log.csv` files (false wake at 0.60 on "bedroom"; real
+   "marvin" 0.83–1.00). Possibly require two consecutive checks above the threshold.
+2. Listening window: make the 1.0 s "speech over" grace after the wake word a flag, so a short pause after the beep
+   does not cut the command.
+3. Cooldown and buffer: tune `--cooldown` (1.0 s) and the practice pause (0.5 s) from the session timelines.
+4. Commands: decide whether to add washroom lights or the lamp (registry edit plus one more LED).
+5. One LED per room: wire GPIO 17 and 27 and set `room_led_pins`.
+6. Ignore the beep in the command recording, if a louder speaker ever makes it cross the speech threshold.
+
 ## Next steps
 
-1. Better USB mic, or the mic 5–10 cm from the mouth; re-run the recording analysis.
-2. `Pipeline.run_live`: cooldown and ring-buffer flush after each utterance; calibrate the VAD threshold from the noise floor.
-3. LED wiring (PI_SETUP §9, or one LED per room), `__main__` for `src/actuators/gpio.py`, end-to-end command-to-light latency.
-4. Heatsink or fan; energy with an INA226 or power meter; systemd services; demo video; phone hotspot as second Wi-Fi.
-5. `pytest.importorskip("torch")` in the torch-importing test files.
+1. Live voice → LED run with `scripts/live_demo.sh`; check the timeline against what was said.
+2. End-to-end command-to-light latency from the session log.
+3. Heatsink or fan; energy with an INA226 or power meter; systemd services; demo video; phone hotspot as second Wi-Fi.
+4. `pytest.importorskip("torch")` in the torch-importing test files.
 
 ## Reproduce
 
@@ -124,4 +200,11 @@ earphone mic, the first run produced 119 decisions for about 9 spoken commands (
 echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor
 tmux new -s bench 'bash src/measure/run_suite.sh pi4 configs/device.yaml'
 python -m src.measure.summarize_pi4
+```
+
+```bash
+# live demo on the Pi (LED listener in a second terminal)
+.venv/bin/python -m src.actuators.gpio
+scripts/marvin_practice.sh          # wake word only, beep on "marvin"
+scripts/live_demo.sh                # marvin + command -> LED, logs in results/<stamp>_live_session/
 ```

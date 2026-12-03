@@ -10,6 +10,17 @@ This is a course project for ECE 690OD (On Device Deep Learning) at UMass Amhers
 
 - Commands: lights on and off in the kitchen, bedroom and living room.
 - FSC has no "living room", so a command with no room (for example "turn on the lights") means the living room.
+
+| Spoken (examples) | Model output (action / object / location) | Command |
+|---|---|---|
+| "turn on / off the kitchen lights" | activate or deactivate / lights / kitchen | `kitchen_lights on / off` |
+| "turn on / off the bedroom lights" | activate or deactivate / lights / bedroom | `bedroom_lights on / off` |
+| "turn on / off the lights", "lights on / off" | activate or deactivate / lights / none | `livingroom_lights on / off` |
+
+Anything else the model recognises (washroom lights, lamp, music, heat, volume, ...) is refused by the registry.
+The commands are defined in `src/actuators/registry.py` (`DEVICES`, `ACTION_MAP`, `DEFAULT_ROOM`). A new device
+built from the model's existing labels (for example `washroom_lights`) is a registry edit plus a pin in
+`room_led_pins` (`configs/device.yaml`). A word outside the labels ("garage", "living room") needs retraining.
 - Target device: Raspberry Pi 4B (64 bit Raspberry Pi OS). The setting is in `configs/device.yaml`.
 - The first plan also had curtains and a thermostat. We dropped them, and some old notes in `docs/` still mention them.
 
@@ -25,7 +36,10 @@ This is a course project for ECE 690OD (On Device Deep Learning) at UMass Amhers
 4. **Segmented runtime.** The encoder is exported as three separate int8 TFLite segments. When an exit says ACT or
    REJECT, the later segments never run.
 5. **Validation.** The predicted command is checked against a device registry before anything is sent.
-6. **Actuators.** The command goes out over MQTT. A listener on the Pi drives an LED strip through a MOSFET on GPIO.
+6. **Actuators.** The command goes out over MQTT. A listener on the Pi keeps an on/off state per room light, drives
+   the LEDs on GPIO (one pin per room, or one shared LED) and reports the room states back on `home/status`.
+
+There is no transcript at any point: the encoder output goes straight to the intent heads.
 
 The parts we wrote ourselves (no early exit library): the exit heads, the ACT / CONTINUE / REJECT decision logic,
 the asymmetric action loss, the threshold policy and the segmented TFLite runtime.
@@ -92,7 +106,7 @@ Per model (bench.py, median over 3 sessions):
 - Peak RSS is at most 113 MB. Energy is not measured yet (no INA226).
 - Full write-up, including the live microphone test: `docs/PROGRESS_REPORT.md`.
 
-Not done yet: energy on the Pi, the LED/GPIO listener, a second benchmark (SLURP), multiple seeds, and the
+Not done yet: energy on the Pi, a second benchmark (SLURP), multiple seeds, and the
 QUADS style prior method comparison (the code is written in `src/baselines/quads.py` but not trained).
 
 ## Repo layout
@@ -108,6 +122,7 @@ src/runtime/        on device pipeline and the segmented runtime
 src/actuators/      device registry, MQTT client, GPIO, mock actuators
 src/measure/        latency, memory and energy tools
 src/baselines/      naive fp32 baseline and the QUADS style prior method
+scripts/            live demo and wake word practice launchers for the Pi
 tests/              pytest suite
 results/            CSV logs, one folder per run
 docs/               notes, AI use disclosure, milestone reports
@@ -124,6 +139,19 @@ python -m pytest -m "not device and not gpu"
 ```
 
 Tests marked `device` need the real Raspberry Pi, and tests marked `gpu` need a GPU.
+
+## Live demo on the Pi
+
+```bash
+.venv/bin/python -m src.actuators.gpio   # terminal 1: LED listener (mosquitto must be running)
+scripts/marvin_practice.sh               # wake word only: beep on the earphone when "marvin" is accepted
+scripts/live_demo.sh                     # "marvin" (beep), then the command; prints the LED state the listener reports
+```
+
+Every run writes `results/<YYYYmmdd_HHMMSS>_live_session/` (or `_marvin_practice/`): `timeline.txt` with every wake
+check and its p(marvin), the command, the LED state, the cooldown and buffer clears; `wake_log.csv`; `events.csv`; and
+the session audio. `--replay file.wav` reruns a recording through the same loop. Setup: `docs/PI_SETUP.md`; status
+and open tuning items: `docs/PROGRESS_REPORT.md`.
 
 ## Training
 
