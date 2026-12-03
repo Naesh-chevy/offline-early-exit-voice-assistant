@@ -1,5 +1,6 @@
 """Sends validated commands. Transport is mqtt (or ble, not done yet) from device.yaml."""
 import json
+import threading
 
 from src.actuators.registry import Command, check
 
@@ -13,6 +14,10 @@ class MqttTransport:
 
     def publish(self, topic: str, payload: str) -> None:
         self.client.publish(topic, payload, qos=1).wait_for_publish(timeout=2)
+
+    def subscribe(self, topic: str, callback) -> None:
+        self.client.message_callback_add(topic, lambda c, u, m: callback(m.topic, m.payload))
+        self.client.subscribe(topic)
 
     def close(self) -> None:
         self.client.loop_stop()
@@ -28,6 +33,23 @@ class ActuatorClient:
     def __init__(self, transport, topic_prefix: str = "home"):
         self.transport = transport
         self.prefix = topic_prefix
+        self.status = None                 # last room states the listener reported, e.g. {"kitchen_lights": "on"}
+        self._status_event = threading.Event()
+
+    def watch_status(self) -> None:
+        """Listen for the listener's home/status messages (it sends one after every command it applied)."""
+        self.transport.subscribe(f"{self.prefix}/status", self.on_status)
+
+    def on_status(self, topic: str, payload) -> None:
+        try:
+            self.status = json.loads(payload)
+        except (ValueError, TypeError):
+            return
+        self._status_event.set()
+
+    def wait_status(self, timeout: float = 1.0) -> dict | None:
+        """Room states after the last send, or None if the listener did not answer in time."""
+        return self.status if self._status_event.wait(timeout) else None
 
     def send(self, cmd: Command) -> tuple[bool, str]:
         """Validate then publish. Returns (sent, reason). Bad commands never reach the broker."""
@@ -35,6 +57,7 @@ class ActuatorClient:
         if err:
             return False, err
         payload = json.dumps({"action": cmd.action, "value": cmd.value})
+        self._status_event.clear()
         self.transport.publish(f"{self.prefix}/{cmd.device}/set", payload)
         return True, "ok"
 
@@ -43,5 +66,7 @@ def from_config(cfg: dict) -> ActuatorClient:
     a = cfg["actuators"]
     if a["transport"] == "mqtt":
         t = MqttTransport(a["mqtt"]["host"], a["mqtt"]["port"])
-        return ActuatorClient(t, a["mqtt"]["topic_prefix"])
+        client = ActuatorClient(t, a["mqtt"]["topic_prefix"])
+        client.watch_status()
+        return client
     return ActuatorClient(BleTransport(), "home")

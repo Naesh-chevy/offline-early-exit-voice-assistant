@@ -58,22 +58,33 @@ class Pipeline:
         info["sent"], info["why"] = self.client.send(cmd)   # registry check happens inside send
         return info
 
-    def run_live(self, mic, max_utts: int | None = None, listen_s: float = 4.0, cooldown_s: float = 1.0) -> None:
+    def run_live(self, mic, max_utts: int | None = None, listen_s: float = 4.0, cooldown_s: float = 1.0,
+                 log=None) -> None:
         """Poll the ring buffer for the wake word, then record up to listen_s and handle it.
 
         After each command: wait cooldown_s, then clear the ring buffer, so the end of the command (or a false wake
         inside it) can't trigger the next round. The wake word needs a full second of fresh audio again.
+        log (a SessionLog) gets every wake check and event; the terminal gets the wake, the result and the LED state.
         """
         sr, n_done = self.audio["sample_rate"], 0
+        stamp = (lambda: f"[{log.now():7.2f} s] ") if log else (lambda: "")
         while max_utts is None or n_done < max_utts:
             time.sleep(0.25)
+            if getattr(mic, "done", None) is not None and mic.done.is_set():   # replayed file is over
+                break
             last = mic.ring.read_last(sr)
             if len(last) < sr:
+                if log:
+                    log.poll(len(last) / sr, None)
                 continue
             p_wake = self.wake_prob(last)
+            if log:
+                log.poll(1.0, p_wake)
             if p_wake < self.wake_thresh:
                 continue
-            print(f"wake word (p={p_wake:.2f}), listening for the command...", flush=True)
+            print(f"\n{stamp()}WAKE  p(marvin)={p_wake:.2f}  -> listening for the command ...", flush=True)
+            if log:
+                log.event("wake", f"p={p_wake:.3f}", p_wake=round(p_wake, 3))
             mic.sink = []
             t0 = time.time()
             while time.time() - t0 < listen_s:
@@ -82,10 +93,43 @@ class Pipeline:
                     break
             wave = np.concatenate(mic.sink) if mic.sink else np.zeros(1, dtype=np.float32)
             mic.sink = None
-            print(self.handle_utterance(wave), flush=True)
+            info = self.handle_utterance(wave)
+            print(f"{stamp()}{describe(info, len(wave) / sr)}", flush=True)
+            if log:
+                log.event("command", describe(info, len(wave) / sr), **info)
+            if info.get("sent") and hasattr(self.client, "wait_status"):
+                st = self.client.wait_status(1.0)
+                led = led_line(st)
+                print(f"{stamp()}{led}", flush=True)
+                if log:
+                    log.event("led", led.removeprefix("LED").lstrip(": "), state=st)
             n_done += 1
             time.sleep(cooldown_s)
             mic.ring.clear()
+            msg = f"cooldown {cooldown_s:.1f} s done, buffer cleared -> next wake check after 1.0 s of fresh audio"
+            print(f"{stamp()}{msg}", flush=True)
+            if log:
+                log.event("buffer_cleared", msg, cooldown_s=cooldown_s)
+
+
+def describe(info: dict, seconds: float) -> str:
+    """One line for the terminal and the log, e.g. 'ACT at exit 2: kitchen_lights on (encoder 84 ms, 1.9 s heard)'."""
+    head = f"{info['decision'].upper()} at exit {info.get('exit', '?')}"
+    t = f"(encoder {info.get('encoder_ms', 0):.0f} ms, {seconds:.1f} s heard)"
+    if info["decision"] != "act":
+        return f"{head}: please repeat {t}"
+    if info.get("command") is None:
+        return f"{head}: refused, {info.get('why', '')} {t}"
+    c = info["command"]
+    sent = "sent" if info["sent"] else f"not sent ({info['why']})"
+    return f"{head}: {c.device} {c.action}, {sent} {t}"
+
+
+def led_line(state: dict | None) -> str:
+    if state is None:
+        return "LED: no answer from the LED listener in 1 s (is `python -m src.actuators.gpio` running?)"
+    rooms = "  ".join(f"{d.replace('_lights', '')}={'ON' if v == 'on' else 'off'}" for d, v in state.items())
+    return f"LED confirmed by listener:  {rooms}"
 
 
 if __name__ == "__main__":
@@ -105,25 +149,51 @@ if __name__ == "__main__":
     ap.add_argument("--wake_thresh", type=float, default=0.5)
     ap.add_argument("--cooldown", type=float, default=1.0, help="seconds to wait after each command")
     ap.add_argument("--no_calibrate", action="store_true", help="keep vad_energy_thresh from the config as is")
+    ap.add_argument("--no_log", action="store_true", help="no results/<stamp>_live_session/ folder")
+    ap.add_argument("--replay", default=None, help="play this 16 kHz wav as the mic (testing without speaking)")
     args = ap.parse_args()
     dev = yaml.safe_load(open(args.device_cfg))
     enc_cfg = yaml.safe_load(open(args.enc_cfg))
     seg_paths = sorted(glob.glob(f"{args.seg_dir}/seg*_int8.tflite"))
-    if args.dry_run:
+    if args.dry_run:   # no broker: an in-memory listener with fake LEDs answers like the pi one
         from src.actuators.client import ActuatorClient
-        from src.actuators.mock import MockBroker
+        from src.actuators.mock import MockBroker, simulated_listener
         broker = MockBroker()
-        broker.subscribe("", lambda topic, payload: print(f"[dry run] would publish {topic} {payload}"))
-        client = ActuatorClient(broker, dev["actuators"]["mqtt"]["topic_prefix"])
+        prefix = dev["actuators"]["mqtt"]["topic_prefix"]
+        simulated_listener(broker, dev["actuators"]["gpio"], prefix)
+        client = ActuatorClient(broker, prefix)
+        client.watch_status()
     else:
         client = client_from_config(dev)
     pipe = Pipeline(Segment(args.wake, n_threads=dev["n_threads"]), SegmentedEncoder(seg_paths, dev["n_threads"]),
                     load_label_maps(args.labels), client, enc_cfg, enc_cfg["audio"], args.wake_thresh)
-    with MicStream(dev["mic"]) as mic:
-        if not args.no_calibrate:
-            print("measuring room noise, stay quiet for 1.5 s...", flush=True)
-            c = mic.calibrate_vad()
-            print(f"room noise rms {c['noise_rms']:.4f}, speech threshold {c['vad_thresh']:.4f} "
-                  f"(config {c['config_thresh']})", flush=True)
-        print("listening... say 'marvin', then the command", flush=True)
-        pipe.run_live(mic, cooldown_s=args.cooldown)
+    from src.runtime.session_log import SessionLog
+    if args.replay:
+        from src.audio.mic import FileMic
+        mic = FileMic(dev["mic"], args.replay)
+    else:
+        mic = MicStream(dev["mic"])
+    log = None
+    if not args.no_log:
+        mic.recording = []
+    with mic:
+        if not args.no_log:
+            log = SessionLog(wake_thresh=args.wake_thresh, sample_rate=dev["mic"]["sample_rate"])
+            print(f"session log: {log.dir}/", flush=True)
+        try:
+            if not args.no_calibrate:
+                print("measuring room noise, stay quiet for 1.5 s...", flush=True)
+                c = mic.calibrate_vad()
+                print(f"room noise rms {c['noise_rms']:.4f}, speech threshold {c['vad_thresh']:.4f} "
+                      f"(config {c['config_thresh']})", flush=True)
+                if log:
+                    log.event("calibration", f"noise rms {c['noise_rms']:.4f}, speech threshold {c['vad_thresh']:.4f}",
+                              **c)
+            print("listening... say 'marvin', then the command  (Ctrl+C to stop)", flush=True)
+            pipe.run_live(mic, cooldown_s=args.cooldown, log=log)
+        except KeyboardInterrupt:
+            print("\nstopped", flush=True)
+        finally:
+            if log:
+                log.close(mic.recording)
+                print(f"saved {log.dir}/ (timeline.txt, wake_log.csv, events.csv, session.wav)", flush=True)

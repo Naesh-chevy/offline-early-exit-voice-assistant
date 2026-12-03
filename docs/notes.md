@@ -122,3 +122,9 @@ Laptop tip: on a laptop with an NVIDIA GPU but no CUDA libraries, TensorFlow tri
 
 ## One state per room light (2026-12-03)
 `GpioActuators` keeps an on/off state for each room light (`state`) and a pin per room from `room_led_pins` in `configs/device.yaml`. A room set to null uses the shared `led_pin` (18), so today all three rooms drive the one demo LED, which follows the last command. Wiring one LED per room later only needs three pin numbers in the config. The listener logs every command with the state of all rooms, e.g. `kitchen_lights on  | kitchen=on bedroom=off livingroom=off (pins 18/18/18)`.
+
+## Live loop output and session log (2026-12-03)
+- The LED listener publishes the room states on `home/status` (retained) after every command. The pipeline waits up to 1 s for it and prints `LED confirmed by listener: kitchen=ON bedroom=off livingroom=off`, or says the listener did not answer. With `--dry_run` an in-memory listener with fake LEDs answers instead.
+- Every live run writes `results/<YYYYmmdd_HHMMSS>_live_session/`: `timeline.txt` (every wake check every 0.25 s with seconds of audio in the buffer and p(marvin), checks above the threshold marked `<<< ABOVE`, then the command, LED state, cooldown and buffer clear), `wake_log.csv`, `events.csv` and `session.wav` (git ignores the wav). `--no_log` turns it off.
+- `--replay file.wav` plays a 16 kHz wav into the live loop in real time instead of the mic, so a recorded session can be rerun with other thresholds or cooldowns.
+- First replay of a real Pi take (gain 71 %): the wake word fired on "turn off the bedroom lights" (p 0.60, threshold 0.5) and the tail was heard as "bedroom lights on". After a real "marvin" listening stopped after 1.0 s because the command had not started yet. Both are tuning items: `--wake_thresh` and the 1 s "speech over" grace in `run_live`.

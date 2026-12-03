@@ -90,3 +90,39 @@ def test_live_loop_clears_buffer_after_each_command(monkeypatch):
     mic = FakeMic()
     pipe.run_live(mic, max_utts=2, cooldown_s=0)
     assert len(handled) == 2 and mic.cleared == 2 and mic.sink is None
+
+
+def test_live_loop_prints_led_state_and_logs_wake_checks(monkeypatch, tmp_path, capsys):
+    import src.runtime.pipeline as P
+    from src.actuators.mock import simulated_listener
+    from src.runtime.session_log import SessionLog
+    monkeypatch.setattr(P.time, "sleep", lambda s: None)
+    broker = MockBroker()
+    leds = simulated_listener(broker, {"led_pin": 18})
+    client = ActuatorClient(broker)
+    client.watch_status()
+    pipe = Pipeline(None, FakeEncoder(0, 1, 0), LABELS, client, CFG, CFG["audio"])   # activate lights kitchen
+    probs = iter([0.1, 0.2, 0.97] * 5)
+    monkeypatch.setattr(pipe, "wake_prob", lambda w: next(probs))
+    clock = iter(range(0, 1000, 2))
+    monkeypatch.setattr(P.time, "time", lambda: next(clock))
+    log = SessionLog(root=str(tmp_path), wake_thresh=0.5)
+    pipe.run_live(FakeMic(), max_utts=1, cooldown_s=0, log=log)
+    log.close([np.zeros(1600, dtype=np.float32)])
+    out = capsys.readouterr().out
+    assert "WAKE  p(marvin)=0.97" in out
+    assert "ACT at exit 1: kitchen_lights on, sent" in out
+    assert "LED confirmed by listener:  kitchen=ON  bedroom=off  livingroom=off" in out
+    assert "buffer cleared" in out and leds.leds[18].value == 1.0
+    timeline = (log.dir / "timeline.txt").read_text()
+    assert timeline.count("<<< ABOVE 0.50 -> WAKE") == 1 and "p(marvin)=0.100" in timeline
+    rows = (log.dir / "wake_log.csv").read_text().splitlines()
+    assert rows[0] == "t_s,buffered_s,p_wake,above_thresh" and rows[-1].endswith("0.970,1")
+    events = (log.dir / "events.csv").read_text()
+    assert all(k in events for k in ("wake", "command", "led", "buffer_cleared"))
+    assert (log.dir / "session.wav").exists()
+
+
+def test_led_line_says_when_the_listener_is_silent():
+    from src.runtime.pipeline import led_line
+    assert "no answer" in led_line(None)

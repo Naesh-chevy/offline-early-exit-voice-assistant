@@ -55,8 +55,12 @@ def serve_mqtt(gpio_cfg: dict, mqtt_cfg: dict) -> None:
     import paho.mqtt.client as mqtt
     act = GpioActuators(gpio_cfg)
 
+    status_topic = f"{mqtt_cfg['topic_prefix']}/status"
+
     def on_message(client, userdata, msg):
         print(handle_message(act, msg.topic, msg.payload), flush=True)
+        # tell the pipeline what the lights are now (retained, so a new subscriber gets the latest state)
+        client.publish(status_topic, json.dumps(act.state), qos=1, retain=True)
 
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
     client.on_message = on_message

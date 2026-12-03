@@ -88,6 +88,7 @@ class MicStream:
         self.vad = EnergyVAD(cfg["vad_energy_thresh"], cfg["vad_hangover_frames"])
         self.speech = False
         self.sink = None      # set to a list to also collect every frame (used to record a command after the wake word)
+        self.recording = None  # set to a list before starting to keep the whole session (live session log)
         self.stream = None
 
     def _callback(self, indata, frames, time_info, status):
@@ -96,6 +97,8 @@ class MicStream:
         self.speech = self.vad.update(mono)
         if self.sink is not None:
             self.sink.append(mono.copy())
+        if self.recording is not None:
+            self.recording.append(mono.copy())
 
     def __enter__(self):
         import sounddevice as sd
@@ -118,3 +121,39 @@ class MicStream:
     def __exit__(self, *exc):
         self.stream.stop()
         self.stream.close()
+
+
+class FileMic(MicStream):
+    """Plays a wav file into the same ring buffer / VAD / sink as the real mic, at real-time speed.
+    For testing the live loop without speaking (python -m src.runtime.pipeline ... --replay file.wav)."""
+
+    def __init__(self, cfg: dict, wav_path: str):
+        super().__init__(cfg)
+        self.path = wav_path
+        self.done = threading.Event()
+
+    def __enter__(self):
+        import time
+
+        import soundfile as sf
+        x, sr = sf.read(self.path, dtype="float32", always_2d=True)
+        assert sr == self.sr, f"{self.path} is {sr} Hz, the mic config wants {self.sr}"
+        x = x[:, :1]
+
+        def play():
+            t0 = time.monotonic()
+            for k, i in enumerate(range(0, len(x), self.frame)):
+                if self.done.is_set():
+                    return
+                self._callback(x[i:i + self.frame], self.frame, None, None)
+                wait = t0 + (k + 1) * self.frame / self.sr - time.monotonic()
+                if wait > 0:
+                    time.sleep(wait)
+            self.done.set()
+
+        self.thread = threading.Thread(target=play, daemon=True)
+        self.thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        self.done.set()
