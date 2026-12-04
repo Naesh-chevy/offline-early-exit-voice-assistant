@@ -42,10 +42,11 @@ class Pipeline:
         info = {"decision": "act" if res.decision == ACT else "reject", "exit": res.exit_idx + 1,
                 "feat_ms": (t_feat - t0) * 1000, "encoder_ms": (t_enc - t_feat) * 1000,
                 "command": None, "sent": False, "why": ""}
+        action, obj, loc = self.inv["action"][res.action], self.inv["object"][res.obj], self.inv["location"][res.location]
+        info["heard"] = f"{action} / {obj} / {'no room' if loc == 'none' else loc}"   # the model's own labels
         if res.decision != ACT:
             info["why"] = "rejected, ask user to repeat"
             return info
-        action, obj, loc = self.inv["action"][res.action], self.inv["object"][res.obj], self.inv["location"][res.location]
         cmd = intent_to_command(action, obj, loc, res.slot + 16)   # slot class 0 = 16 C
         if cmd is None:
             info["why"] = f"{action} {obj} {loc} is not a device we have"
@@ -129,13 +130,15 @@ def describe(info: dict, seconds: float) -> str:
     k = info.get("exit", "?")
     head = f"{info['decision'].upper()} at exit {k}" + (f" ({EXIT_NOTE[k]})" if k in EXIT_NOTE else "")
     t = f"(encoder {info.get('encoder_ms', 0):.0f} ms, {seconds:.1f} s heard)"
+    heard = f"\n      model heard: {info['heard']}" if info.get("heard") else ""
     if info["decision"] != "act":
-        return f"{head}: please repeat {t}"
+        return f"{head}: please repeat {t}{heard} (not sure enough)"
     if info.get("command") is None:
-        return f"{head}: refused, {info.get('why', '')} {t}"
+        return f"{head}: refused, {info.get('why', '')} {t}{heard}"
     c = info["command"]
     sent = "sent" if info["sent"] else f"not sent ({info['why']})"
-    return f"{head}: {c.device} {c.action}, {sent} {t}"
+    room = " (no room heard -> living room)" if info.get("heard", "").endswith("no room") else ""
+    return f"{head}: {c.device} {c.action}, {sent} {t}{heard}{room}"
 
 
 def led_line(state: dict | None, pins: dict | None = None) -> str:

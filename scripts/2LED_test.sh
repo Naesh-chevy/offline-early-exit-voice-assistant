@@ -37,5 +37,10 @@ done
 if [ "$1" = "--check" ]; then exit 0; fi
 
 echo
-echo "live demo: say 'marvin', wait for the beep, then e.g. 'turn on the kitchen lights'. Ctrl+C to stop."
+echo "say 'marvin', wait for the beep, then one of these (the model knows kitchen, bedroom, washroom, or no room):"
+echo "   kitchen     -> 'turn on the kitchen lights' / 'turn off the kitchen lights'   (GPIO 17, pin 11)"
+echo "   living room -> 'turn on the lights' / 'turn off the lights'   NO room word; 'living room' is not a word it knows (GPIO 18, pin 12)"
+echo "   bedroom     -> 'turn on the bedroom lights' / 'turn off the bedroom lights'   (GPIO 27, pin 13)"
+echo
+echo "Ctrl+C to stop."
 $PY -u -m src.runtime.pipeline --seg_dir export/lam10 --beep "$@"
