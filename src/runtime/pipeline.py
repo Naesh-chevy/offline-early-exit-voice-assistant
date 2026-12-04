@@ -97,7 +97,7 @@ class Pipeline:
                 log.event("command", describe(info, len(wave) / sr), **info)
             if info.get("sent") and hasattr(self.client, "wait_status"):
                 st = self.client.wait_status(1.0)
-                led = led_line(st)
+                led = led_line(st, getattr(self, "led_pins", None))
                 print(f"{stamp()}{led}", flush=True)
                 if log:
                     log.event("led", led.removeprefix("LED").lstrip(": "), state=st)
@@ -118,9 +118,16 @@ def wake_probability(wake, wave_1s: np.ndarray, a: dict) -> float:
     return float(e[1] / e.sum())
 
 
+EXIT_NOTE = {1: "after layer 2, layers 3-4 skipped", 2: "after layer 3, layer 4 skipped", 3: "full encoder, no layer skipped"}
+BCM_TO_PHYSICAL = {2: 3, 3: 5, 4: 7, 17: 11, 18: 12, 27: 13, 22: 15, 23: 16, 24: 18, 10: 19, 9: 21, 25: 22, 11: 23,
+                   8: 24, 7: 26, 5: 29, 6: 31, 12: 32, 13: 33, 19: 35, 16: 36, 26: 37, 20: 38, 21: 40}
+
+
 def describe(info: dict, seconds: float) -> str:
-    """One line for the terminal and the log, e.g. 'ACT at exit 2: kitchen_lights on (encoder 84 ms, 1.9 s heard)'."""
-    head = f"{info['decision'].upper()} at exit {info.get('exit', '?')}"
+    """One line for the terminal and the log, e.g.
+    'ACT at exit 2 (after layer 3, layer 4 skipped): kitchen_lights on, sent (encoder 84 ms, 1.9 s heard)'."""
+    k = info.get("exit", "?")
+    head = f"{info['decision'].upper()} at exit {k}" + (f" ({EXIT_NOTE[k]})" if k in EXIT_NOTE else "")
     t = f"(encoder {info.get('encoder_ms', 0):.0f} ms, {seconds:.1f} s heard)"
     if info["decision"] != "act":
         return f"{head}: please repeat {t}"
@@ -131,10 +138,17 @@ def describe(info: dict, seconds: float) -> str:
     return f"{head}: {c.device} {c.action}, {sent} {t}"
 
 
-def led_line(state: dict | None) -> str:
+def led_line(state: dict | None, pins: dict | None = None) -> str:
+    """'LED confirmed by listener:  kitchen=ON (GPIO 17, pin 11)  bedroom=off (GPIO 27, pin 13) ...'"""
     if state is None:
         return "LED: no answer from the LED listener in 1 s (is `python -m src.actuators.gpio` running?)"
-    rooms = "  ".join(f"{d.replace('_lights', '')}={'ON' if v == 'on' else 'off'}" for d, v in state.items())
+
+    def where(d):
+        if not pins or d not in pins:
+            return ""
+        g = pins[d]
+        return f" (GPIO {g}, pin {BCM_TO_PHYSICAL[g]})" if g in BCM_TO_PHYSICAL else f" (GPIO {g})"
+    rooms = "  ".join(f"{d.replace('_lights', '')}={'ON' if v == 'on' else 'off'}{where(d)}" for d, v in state.items())
     return f"LED confirmed by listener:  {rooms}"
 
 
@@ -174,6 +188,8 @@ if __name__ == "__main__":
         client = client_from_config(dev)
     pipe = Pipeline(Segment(args.wake, n_threads=dev["n_threads"]), SegmentedEncoder(seg_paths, dev["n_threads"]),
                     load_label_maps(args.labels), client, enc_cfg, enc_cfg["audio"], args.wake_thresh)
+    from src.actuators.gpio import room_pins
+    pipe.led_pins = room_pins(dev["actuators"]["gpio"])
     from src.runtime.session_log import SessionLog
     if args.replay:
         from src.audio.mic import FileMic

@@ -111,7 +111,7 @@ def test_live_loop_prints_led_state_and_logs_wake_checks(monkeypatch, tmp_path, 
     log.close([np.zeros(1600, dtype=np.float32)])
     out = capsys.readouterr().out
     assert "WAKE  p(marvin)=0.97" in out
-    assert "ACT at exit 1: kitchen_lights on, sent" in out
+    assert "ACT at exit 1 (after layer 2, layers 3-4 skipped): kitchen_lights on, sent" in out
     assert "LED confirmed by listener:  kitchen=ON  bedroom=off  livingroom=off" in out
     assert "buffer cleared" in out and leds.leds[18].value == 1.0
     timeline = (log.dir / "timeline.txt").read_text()
@@ -126,3 +126,11 @@ def test_live_loop_prints_led_state_and_logs_wake_checks(monkeypatch, tmp_path, 
 def test_led_line_says_when_the_listener_is_silent():
     from src.runtime.pipeline import led_line
     assert "no answer" in led_line(None)
+
+
+def test_led_line_names_the_pins():
+    from src.runtime.pipeline import led_line
+    st = {"kitchen_lights": "on", "bedroom_lights": "off", "livingroom_lights": "off"}
+    pins = {"kitchen_lights": 17, "bedroom_lights": 27, "livingroom_lights": 18}
+    assert led_line(st, pins) == ("LED confirmed by listener:  kitchen=ON (GPIO 17, pin 11)  "
+                                  "bedroom=off (GPIO 27, pin 13)  livingroom=off (GPIO 18, pin 12)")
