@@ -9,8 +9,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-ACT, CONTINUE, REJECT = 0, 1, 2
-NO_OPTION = -1e4   # logit for an option that is not allowed, softmax makes it ~0
+from src.encoder.decisions import ACT, CONTINUE, NO_OPTION, REJECT  # noqa: F401  (re-exported for training code)
 
 
 class ExitHead(nn.Module):

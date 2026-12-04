@@ -14,3 +14,26 @@ class MockBroker:
 
     def subscribe(self, prefix: str, callback) -> None:
         self.subs.append((prefix, callback))
+
+
+class FakeLED:
+    """Stands in for gpiozero.PWMLED (no gpio on a laptop)."""
+
+    def __init__(self, pin):
+        self.pin, self.value = pin, 0.0
+
+
+def simulated_listener(broker: MockBroker, gpio_cfg: dict, prefix: str = "home"):
+    """Same as the pi listener (gpio.serve_mqtt) but in memory with fake LEDs: applies home/<device>/set and
+    publishes the room states on home/status. Returns the GpioActuators so a test can look at the LEDs."""
+    import json
+
+    from src.actuators.gpio import GpioActuators, handle_message
+    act = GpioActuators(gpio_cfg, led_factory=FakeLED)
+
+    def on_set(topic, payload):
+        if topic.endswith("/set"):
+            print("[simulated listener]", handle_message(act, topic, payload), flush=True)
+            broker.publish(f"{prefix}/status", json.dumps(act.state))
+    broker.subscribe(f"{prefix}/", on_set)
+    return act

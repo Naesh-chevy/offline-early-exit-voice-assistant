@@ -1,0 +1,4 @@
+system,seg_dir,n_clips,wrong_action_rate,reject_rate,acc_when_acted,mean_exit,exit1,exit2,exit3,enc_mean_ms,enc_p50_ms,enc_p90_ms,feat_p50_ms,git_hash,target,machine,os,governor,temp_c
+early_exit_reject,export/lam10,200,0.0,0.015,1.0,2.7,0,60,140,147.59771386500233,157.54755950047183,157.7797163005016,11.429567500272242,68f87ed,pi4,aarch64,Linux-6.18.65+rpt-rpi-v8-aarch64-with-glibc2.41,performance,77.9
+full_encoder_reject,export/lam10,200,0.0,0.02,1.0,3.0,0,0,200,157.60248247002437,157.6314399999319,157.8336529997614,11.429567500272242,68f87ed,pi4,aarch64,Linux-6.18.65+rpt-rpi-v8-aarch64-with-glibc2.41,performance,77.9
+naive_fp32,,200,0.005,0.0,0.995,3.0,0,0,200,191.95139808000476,192.39531599987458,193.6595953999131,11.429567500272242,68f87ed,pi4,aarch64,Linux-6.18.65+rpt-rpi-v8-aarch64-with-glibc2.41,performance,77.9

@@ -79,3 +79,56 @@ def test_light_toggles():
     time.sleep(0.5)
     act.apply(Command("kitchen_lights", "off"))
     assert act.light.value == 0.0
+
+
+class FakeLed:
+    def __init__(self, pin):
+        self.pin, self.value = pin, 0.0
+
+
+def test_listener_switches_led_and_rejects_bad_messages():
+    from src.actuators.gpio import GpioActuators, handle_message
+    act = GpioActuators({"led_pin": 18}, led_factory=FakeLed)
+    assert handle_message(act, "home/kitchen_lights/set", '{"action": "on", "value": null}').startswith("kitchen_lights on")
+    assert act.light.value == 1.0 and act.state["kitchen_lights"] == "on"
+    assert handle_message(act, "home/kitchen_lights/set", b'{"action": "off", "value": null}').startswith("kitchen_lights off")
+    assert act.light.value == 0.0
+    assert handle_message(act, "home/washroom_lights/set", '{"action": "on"}').startswith("rejected")
+    assert handle_message(act, "home/kitchen_lights/set", "not json").startswith("rejected")
+    assert act.light.value == 0.0
+
+
+def test_each_room_keeps_its_own_state_and_pin():
+    from src.actuators.gpio import GpioActuators
+    cfg = {"led_pin": 18, "room_led_pins": {"kitchen_lights": 17, "bedroom_lights": 27, "livingroom_lights": None}}
+    act = GpioActuators(cfg, led_factory=FakeLed)
+    assert act.pin_of == {"kitchen_lights": 17, "bedroom_lights": 27, "livingroom_lights": 18}
+    act.apply(Command("kitchen_lights", "on"))
+    act.apply(Command("bedroom_lights", "on"))
+    act.apply(Command("bedroom_lights", "off"))
+    assert act.state == {"kitchen_lights": "on", "bedroom_lights": "off", "livingroom_lights": "off"}
+    assert (act.leds[17].value, act.leds[27].value, act.leds[18].value) == (1.0, 0.0, 0.0)
+    assert act.summary() == "kitchen=on bedroom=off livingroom=off (pins 17/27/18)"
+
+
+def test_one_shared_led_follows_the_last_command_but_rooms_keep_state():
+    from src.actuators.gpio import GpioActuators
+    act = GpioActuators({"led_pin": 18}, led_factory=FakeLed)
+    assert list(act.leds) == [18]
+    act.apply(Command("kitchen_lights", "on"))
+    act.apply(Command("livingroom_lights", "off"))
+    assert act.leds[18].value == 0.0
+    assert act.state["kitchen_lights"] == "on" and act.state["livingroom_lights"] == "off"
+
+
+def test_stale_status_is_not_taken_as_the_reply():
+    from src.actuators.client import ActuatorClient
+    from src.actuators.mock import MockBroker
+    broker = MockBroker()
+    client = ActuatorClient(broker)
+    client.watch_status()
+    client.send(Command("kitchen_lights", "on"))           # nobody listening yet
+    broker.publish("home/status", '{"kitchen_lights": "off", "bedroom_lights": "off", "livingroom_lights": "off"}')
+    assert client.wait_status(0.05) is None               # old retained state, not the answer
+    broker.publish("home/status", '{"kitchen_lights": "on", "bedroom_lights": "off", "livingroom_lights": "off"}')
+    assert client.wait_status(0.05)["kitchen_lights"] == "on"

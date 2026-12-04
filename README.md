@@ -10,6 +10,17 @@ This is a course project for ECE 690OD (On Device Deep Learning) at UMass Amhers
 
 - Commands: lights on and off in the kitchen, bedroom and living room.
 - FSC has no "living room", so a command with no room (for example "turn on the lights") means the living room.
+
+| Spoken (examples) | Model output (action / object / location) | Command |
+|---|---|---|
+| "turn on / off the kitchen lights" | activate or deactivate / lights / kitchen | `kitchen_lights on / off` |
+| "turn on / off the bedroom lights" | activate or deactivate / lights / bedroom | `bedroom_lights on / off` |
+| "turn on / off the lights", "lights on / off" | activate or deactivate / lights / none | `livingroom_lights on / off` |
+
+Anything else the model recognises (washroom lights, lamp, music, heat, volume, ...) is refused by the registry.
+The commands are defined in `src/actuators/registry.py` (`DEVICES`, `ACTION_MAP`, `DEFAULT_ROOM`). A new device
+built from the model's existing labels (for example `washroom_lights`) is a registry edit plus a pin in
+`room_led_pins` (`configs/device.yaml`). A word outside the labels ("garage", "living room") needs retraining.
 - Target device: Raspberry Pi 4B (64 bit Raspberry Pi OS). The setting is in `configs/device.yaml`.
 - The first plan also had curtains and a thermostat. We dropped them, and some old notes in `docs/` still mention them.
 
@@ -25,7 +36,10 @@ This is a course project for ECE 690OD (On Device Deep Learning) at UMass Amhers
 4. **Segmented runtime.** The encoder is exported as three separate int8 TFLite segments. When an exit says ACT or
    REJECT, the later segments never run.
 5. **Validation.** The predicted command is checked against a device registry before anything is sent.
-6. **Actuators.** The command goes out over MQTT. A listener on the Pi drives an LED strip through a MOSFET on GPIO.
+6. **Actuators.** The command goes out over MQTT. A listener on the Pi keeps an on/off state per room light, drives
+   the LEDs on GPIO (one pin per room, or one shared LED) and reports the room states back on `home/status`.
+
+There is no transcript at any point: the encoder output goes straight to the intent heads.
 
 The parts we wrote ourselves (no early exit library): the exit heads, the ACT / CONTINUE / REJECT decision logic,
 the asymmetric action loss, the threshold policy and the segmented TFLite runtime.
@@ -54,7 +68,45 @@ Other numbers:
 - The difference between early exit and the naive baseline is about 12 clips out of 3793 on one seed. We do not
   claim it is statistically significant yet.
 
-Not done yet: latency, memory and energy on the Pi, a second benchmark (SLURP), multiple seeds, and the
+## Measured on the Raspberry Pi 4B
+
+Raspberry Pi 4B (4 GB), Pi OS Lite 64-bit, Python 3.13, ai-edge-litert 2.4.1 with XNNPACK and 4 threads, performance
+governor. Measured with `bash src/measure/run_suite.sh pi4 configs/device.yaml`; no sample was throttled. Tables come from
+`results/pi4_summary.csv` and `results/pi4_exits_summary.csv` (`python -m src.measure.summarize_pi4`).
+
+Early exit on the 200-clip FSC test subset, timed on the Pi:
+
+| System | λ | wrong action | reject | exits 1/2/3 | encoder mean ms | features p50 ms | laptop encoder ms |
+|---|---|---|---|---|---|---|---|
+| early_exit_reject | 10 | 0.0% | 1.5% | 0/60/140 | 147.6 | 11.4 | 19.4 |
+| full_encoder_reject | 10 | 0.0% | 2.0% | 0/0/200 | 157.6 | 11.4 | 20.8 |
+| naive_fp32 | – | 0.5% | 0.0% | 0/0/200 | 191.9 | 11.4 | 13.6 |
+| early_exit_reject | 5 | 1.0% | 0.5% | 0/99/101 | 150.1 | 15.2 | 19.7 |
+| full_encoder_reject | 5 | 1.0% | 1.0% | 0/0/200 | 172.4 | 15.2 | 22.6 |
+| naive_fp32 | – | 0.5% | 0.0% | 0/0/200 | 193.4 | 15.2 | 13.6 |
+
+Per model (bench.py, median over 3 sessions):
+
+| Model | p50 ms | range of 3 sessions | p99 ms | peak RSS MB | GMAC/s | laptop p50 ms | Pi / laptop |
+|---|---|---|---|---|---|---|---|
+| naive_fp32 | 188.7 | 186.1–192.5 | 209.2 | 112.6 | 8.82 | 13.36 | 14.1× |
+| quads_8bit_fp32 | 192.9 | 188.9–194.1 | 204.9 | 112.6 | 8.62 | 13.36 | 14.4× |
+| wakeword_int8 | 3.4 | 3.4–3.4 | 3.5 | 51.7 | – | 0.24 | 14.6× |
+| lam10_seg1_int8 | 78.3 | 78.1–78.6 | 86.8 | 61.6 | 11.42 | 10.13 | 7.7× |
+| lam10_seg2_int8 | 45.3 | 45.2–45.6 | 46.7 | 56.7 | 8.49 | 5.88 | 7.7× |
+| lam10_seg3_int8 | 33.4 | 33.4–33.5 | 34.2 | 56.7 | 11.51 | 4.23 | 7.9× |
+| lam5_seg1_int8 | 81.2 | 81.0–81.3 | 82.5 | 61.4 | 11.02 | 10.55 | 7.7× |
+| lam5_seg2_int8 | 45.5 | 45.3–45.7 | 50.3 | 56.7 | 8.46 | 5.87 | 7.7× |
+| lam5_seg3_int8 | 45.1 | 45.0–45.1 | 45.4 | 56.6 | 8.53 | 5.84 | 7.7× |
+
+- The int8 λ=10 encoder (157.6 ms per command) is 1.2× faster than the fp32 encoder (191.9 ms). The Cortex-A72 has no
+  int8 dot-product instruction, so the gain is modest. On the x86 laptop int8 was slower than fp32.
+- Early exit saves 6.3% of encoder time at λ=10 (147.6 vs 157.6 ms), with the same wrong-action and reject rates as
+  the laptop. One command costs about 159 ms of compute after the user stops speaking.
+- Peak RSS is at most 113 MB. Energy is not measured yet (no INA226).
+- Full write-up, including the live microphone test: `docs/PROGRESS_REPORT.md`.
+
+Not done yet: energy on the Pi, a second benchmark (SLURP), multiple seeds, and the
 QUADS style prior method comparison (the code is written in `src/baselines/quads.py` but not trained).
 
 ## Repo layout
@@ -70,6 +122,7 @@ src/runtime/        on device pipeline and the segmented runtime
 src/actuators/      device registry, MQTT client, GPIO, mock actuators
 src/measure/        latency, memory and energy tools
 src/baselines/      naive fp32 baseline and the QUADS style prior method
+scripts/            live demo and wake word practice launchers for the Pi
 tests/              pytest suite
 results/            CSV logs, one folder per run
 docs/               notes, AI use disclosure, milestone reports
@@ -86,6 +139,19 @@ python -m pytest -m "not device and not gpu"
 ```
 
 Tests marked `device` need the real Raspberry Pi, and tests marked `gpu` need a GPU.
+
+## Live demo on the Pi
+
+```bash
+.venv/bin/python -m src.actuators.gpio   # terminal 1: LED listener (mosquitto must be running)
+scripts/marvin_practice.sh               # wake word only: beep on the earphone when "marvin" is accepted
+scripts/live_demo.sh                     # "marvin" (beep), then the command; prints the LED state the listener reports
+```
+
+Every run writes `results/<YYYYmmdd_HHMMSS>_live_session/` (or `_marvin_practice/`): `timeline.txt` with every wake
+check and its p(marvin), the command, the LED state, the cooldown and buffer clears; `wake_log.csv`; `events.csv`; and
+the session audio. `--replay file.wav` reruns a recording through the same loop. Setup: `docs/PI_SETUP.md`; status
+and open tuning items: `docs/PROGRESS_REPORT.md`.
 
 ## Training
 

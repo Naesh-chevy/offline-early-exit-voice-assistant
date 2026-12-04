@@ -1,5 +1,7 @@
 # Milestones 1 and 2: status report (run on 2026-11-03)
 
+> **Device status update (2026-12-02):** the Pi 4B is set up and measured. See `docs/PROGRESS_REPORT.md`; the "nothing has run on the Pi" statements below are from November 3.
+
 > Scope update: the project is now lights on and off in three rooms only. Curtains, the thermostat and the numeric setpoint are dropped, so mentions of them below are from the first plan and are not needed.
 
 Target device: Raspberry Pi 4B (`configs/device.yaml`, `target: pi4`, 4 threads).
