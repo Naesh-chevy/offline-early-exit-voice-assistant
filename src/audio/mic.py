@@ -102,8 +102,11 @@ class MicStream:
 
     def __enter__(self):
         import sounddevice as sd
-        self.stream = sd.InputStream(samplerate=self.sr, channels=1, dtype="float32",
-                                     blocksize=self.frame, device=self.device, callback=self._callback)
+        try:
+            self.stream = sd.InputStream(samplerate=self.sr, channels=1, dtype="float32",
+                                         blocksize=self.frame, device=self.device, callback=self._callback)
+        except sd.PortAudioError as e:
+            raise SystemExit(f"no microphone found ({e}). Plug in the USB mic and check `arecord -l` lists it.") from e
         self.stream.start()
         return self
 

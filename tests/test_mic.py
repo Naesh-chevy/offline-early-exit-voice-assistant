@@ -72,3 +72,18 @@ def test_vad_threshold_sits_above_room_hiss():
     assert vad_threshold_from_noise(np.zeros(16000, np.float32), 480, base=0.01) == 0.01   # never below config
     loud = (rng.standard_normal(16000) * 0.05).astype(np.float32)
     assert vad_threshold_from_noise(loud, 480, base=0.01) == 0.04                           # never above ceiling
+
+
+def test_missing_microphone_gives_a_clear_message(monkeypatch):
+    import pytest
+    import sounddevice as sd
+
+    from src.audio.mic import MicStream
+
+    def no_device(*a, **k):
+        raise sd.PortAudioError("Error querying device -1")
+    monkeypatch.setattr(sd, "InputStream", no_device)
+    mic = MicStream({"device_index": None, "sample_rate": 16000, "ring_seconds": 2.0, "frame_ms": 30,
+                     "vad_energy_thresh": 0.01, "vad_hangover_frames": 10})
+    with pytest.raises(SystemExit, match="no microphone found"):
+        mic.__enter__()
