@@ -20,10 +20,10 @@ actuators:
     topic_prefix: home
   gpio:               # BCM numbers
     led_pin: 18       # pwm out to the mosfet
-    room_led_pins:    # one LED per room; null = that room uses led_pin (all three on one LED for the demo)
-      kitchen_lights: null
-      bedroom_lights: null
-      livingroom_lights: null
+    room_led_pins:    # one LED per room (BCM numbers); null = that room uses led_pin
+      kitchen_lights: 17      # physical pin 11
+      bedroom_lights: 27      # physical pin 13
+      livingroom_lights: 18   # physical pin 12 (same as led_pin)
     servo_pin: 12
     heater_led_pin: 23
     marker_pin: 24    # goes high during inference, the energy logger watches this
