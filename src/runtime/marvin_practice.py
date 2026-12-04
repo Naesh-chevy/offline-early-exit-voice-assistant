@@ -1,4 +1,5 @@
 """Wake word practice: say "marvin" and hear a beep on the earphone when the wake word model accepts it.
+With --led the LED on gpio_cfg led_pin (GPIO 18, physical pin 12) also lights for --led_s seconds on each detection.
 
 Only the wake word runs (no encoder, no commands, no LEDs). Prints every detection and every near miss
 (p between --near and the threshold), and logs every check to results/<stamp>_marvin_practice/ like the live demo.
@@ -19,7 +20,33 @@ from src.runtime.session_log import SessionLog
 from src.runtime.tflite_runner import Segment
 
 
-def practice(wake, mic, audio: dict, thresh: float, near: float, beeper=None, log=None, pause_s: float = 0.5):
+class WakeLed:
+    """Lights an LED for a moment on each detection, from a background timer so the loop keeps listening."""
+
+    def __init__(self, pin: int, seconds: float = 1.0, led_factory=None):
+        import threading
+        if led_factory is None:
+            from gpiozero import LED
+            led_factory = LED
+        self.led, self.seconds, self.pin = led_factory(pin), seconds, pin
+        self._threading, self._timer = threading, None
+
+    def flash(self) -> None:
+        if self._timer:
+            self._timer.cancel()
+        self.led.on()
+        self._timer = self._threading.Timer(self.seconds, self.led.off)
+        self._timer.daemon = True
+        self._timer.start()
+
+    def close(self) -> None:
+        if self._timer:
+            self._timer.cancel()
+        self.led.off()
+
+
+def practice(wake, mic, audio: dict, thresh: float, near: float, beeper=None, log=None, pause_s: float = 0.5,
+             led=None):
     """Returns (detections, near_misses). Stops at Ctrl+C or when a replayed file ends."""
     sr, hits, misses = audio["sample_rate"], 0, 0
     while not (getattr(mic, "done", None) is not None and mic.done.is_set()):
@@ -37,7 +64,9 @@ def practice(wake, mic, audio: dict, thresh: float, near: float, beeper=None, lo
             hits += 1
             if beeper:
                 beeper.beep()
-            print(f"{t}MARVIN #{hits}  p={p:.2f}  BEEP", flush=True)
+            if led:
+                led.flash()
+            print(f"{t}MARVIN #{hits}  p={p:.2f}  BEEP" + (f" + LED (GPIO {led.pin})" if led else ""), flush=True)
             if log:
                 log.event("wake", f"p={p:.3f}", p_wake=round(p, 3))
             time.sleep(pause_s)
@@ -59,6 +88,8 @@ def main():
     ap.add_argument("--near", type=float, default=0.2, help="print scores from here up to the threshold")
     ap.add_argument("--pause", type=float, default=0.5, help="seconds after a detection before listening again")
     ap.add_argument("--no_beep", action="store_true")
+    ap.add_argument("--led", action="store_true", help="also light the LED on led_pin (GPIO 18) on each detection")
+    ap.add_argument("--led_s", type=float, default=1.0, help="seconds the LED stays on")
     ap.add_argument("--replay", default=None, help="play this 16 kHz wav as the mic")
     args = ap.parse_args()
     dev = yaml.safe_load(open(args.device_cfg))
@@ -67,17 +98,21 @@ def main():
     mic = FileMic(dev["mic"], args.replay) if args.replay else MicStream(dev["mic"])
     mic.recording = []
     beeper = None if (args.no_beep or args.replay) else Beeper(sample_rate=dev["mic"]["sample_rate"])
+    led = WakeLed(dev["actuators"]["gpio"]["led_pin"], args.led_s) if args.led else None
     with mic:
         log = SessionLog(wake_thresh=args.wake_thresh, sample_rate=dev["mic"]["sample_rate"], kind="marvin_practice")
         print(f"session log: {log.dir}/", flush=True)
-        print(f"say 'marvin' (beep = accepted, threshold {args.wake_thresh}); Ctrl+C to stop", flush=True)
+        extra = f" + LED on GPIO {led.pin}" if led else ""
+        print(f"say 'marvin' (beep{extra} = accepted, threshold {args.wake_thresh}); Ctrl+C to stop", flush=True)
         try:
-            hits, misses = practice(wake, mic, audio, args.wake_thresh, args.near, beeper, log, args.pause)
+            hits, misses = practice(wake, mic, audio, args.wake_thresh, args.near, beeper, log, args.pause, led)
             print(f"\n{hits} detections, {misses} near misses", flush=True)
         except KeyboardInterrupt:
             pass
         finally:
             log.close(mic.recording)
+            if led:
+                led.close()
             print(f"\nstopped. see timeline.txt for every score: {log.dir}/", flush=True)
 
 

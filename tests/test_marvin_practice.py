@@ -55,8 +55,31 @@ def test_practice_beeps_once_per_marvin_and_counts_near_misses(monkeypatch, tmp_
     beeper = type("B", (), {"beep": lambda self: beeps.append(1)})()
     log = SessionLog(root=str(tmp_path), kind="marvin_practice")
     mic = Mic()
-    hits, misses = M.practice(None, mic, {"sample_rate": 16000}, 0.5, 0.2, beeper, log)
+    flashes = []
+    led = type("L", (), {"pin": 18, "flash": lambda self: flashes.append(1)})()
+    hits, misses = M.practice(None, mic, {"sample_rate": 16000}, 0.5, 0.2, beeper, log, led=led)
     log.close()
-    assert (hits, misses, len(beeps), mic.cleared) == (2, 1, 2, 2)
+    assert (hits, misses, len(beeps), len(flashes), mic.cleared) == (2, 1, 2, 2, 2)
     assert log.dir.name.endswith("_marvin_practice")
     assert (log.dir / "timeline.txt").read_text().count("<<< ABOVE") == 2
+
+
+def test_wake_led_turns_off_by_itself():
+    import time
+
+    from src.runtime.marvin_practice import WakeLed
+
+    class Led:
+        def __init__(self, pin):
+            self.is_on = False
+
+        def on(self):
+            self.is_on = True
+
+        def off(self):
+            self.is_on = False
+    w = WakeLed(18, seconds=0.05, led_factory=Led)
+    w.flash()
+    assert w.led.is_on
+    time.sleep(0.2)
+    assert not w.led.is_on
