@@ -35,6 +35,7 @@ class ActuatorClient:
         self.prefix = topic_prefix
         self.status = None                 # last room states the listener reported, e.g. {"kitchen_lights": "on"}
         self._status_event = threading.Event()
+        self._expect = None                # (device, action) the next status must show
 
     def watch_status(self) -> None:
         """Listen for the listener's home/status messages (it sends one after every command it applied)."""
@@ -45,7 +46,10 @@ class ActuatorClient:
             self.status = json.loads(payload)
         except (ValueError, TypeError):
             return
-        self._status_event.set()
+        # only a status that shows the last command applied counts as the answer. The broker keeps the last status
+        # (retained) and sends it on subscribe, and that old one must not be taken for the reply to a new command.
+        if self._expect is None or self.status.get(self._expect[0]) == self._expect[1]:
+            self._status_event.set()
 
     def wait_status(self, timeout: float = 1.0) -> dict | None:
         """Room states after the last send, or None if the listener did not answer in time."""
@@ -58,6 +62,7 @@ class ActuatorClient:
             return False, err
         payload = json.dumps({"action": cmd.action, "value": cmd.value})
         self._status_event.clear()
+        self._expect = (cmd.device, cmd.action)
         self.transport.publish(f"{self.prefix}/{cmd.device}/set", payload)
         return True, "ok"
 

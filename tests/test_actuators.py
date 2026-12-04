@@ -119,3 +119,16 @@ def test_one_shared_led_follows_the_last_command_but_rooms_keep_state():
     act.apply(Command("livingroom_lights", "off"))
     assert act.leds[18].value == 0.0
     assert act.state["kitchen_lights"] == "on" and act.state["livingroom_lights"] == "off"
+
+
+def test_stale_status_is_not_taken_as_the_reply():
+    from src.actuators.client import ActuatorClient
+    from src.actuators.mock import MockBroker
+    broker = MockBroker()
+    client = ActuatorClient(broker)
+    client.watch_status()
+    client.send(Command("kitchen_lights", "on"))           # nobody listening yet
+    broker.publish("home/status", '{"kitchen_lights": "off", "bedroom_lights": "off", "livingroom_lights": "off"}')
+    assert client.wait_status(0.05) is None               # old retained state, not the answer
+    broker.publish("home/status", '{"kitchen_lights": "on", "bedroom_lights": "off", "livingroom_lights": "off"}')
+    assert client.wait_status(0.05)["kitchen_lights"] == "on"

@@ -15,11 +15,13 @@ cd "$(dirname "$0")/.."
 PY=.venv/bin/python
 mkdir -p results
 
-pkill -f "src.actuators.gpio" 2>/dev/null || true      # an old listener would hold the pins
+pkill -f "python.* -m src.actuators.gpio" 2>/dev/null || true      # an old listener would hold the pins
+sleep 0.5
 $PY -u -m src.actuators.gpio > results/led_listener.log 2>&1 &
 LISTENER=$!
 trap 'kill $LISTENER 2>/dev/null || true' EXIT
 for _ in $(seq 1 20); do grep -q "^listening" results/led_listener.log 2>/dev/null && break; sleep 0.5; done
+sleep 1   # the listener sets up the pins right after printing
 if ! kill -0 $LISTENER 2>/dev/null; then echo "LED listener did not start:"; cat results/led_listener.log; exit 1; fi
 echo "LED listener running ($(head -1 results/led_listener.log))"
 
