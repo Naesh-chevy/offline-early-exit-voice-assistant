@@ -78,12 +78,29 @@ gpu_package/        Colab notebook and instructions for training on a GPU
 
 ## Setup and tests
 
-Python 3.11 is the target. Install the laptop requirements and run the tests that need no GPU or Pi:
+Python 3.11 is the target. Clone, make a virtual environment, install the laptop requirements and run the tests
+that need no GPU or Pi:
 
 ```bash
+git clone https://github.com/Naesh-chevy/offline-early-exit-voice-assistant.git
+cd offline-early-exit-voice-assistant
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # optional, the CPU build is much smaller
 pip install -r requirements.txt
 python -m pytest -m "not device and not gpu"
 ```
+
+Things that tripped us up on a fresh clone:
+
+- On Linux `sounddevice` needs PortAudio: `sudo apt install libportaudio2`. Without it the mic code fails to import.
+- On a machine with an NVIDIA GPU but no CUDA libraries, TensorFlow can crash or hang in the export tests. Run
+  `CUDA_VISIBLE_DEVICES=-1 python -m pytest -m "not device and not gpu"` (Windows: `set CUDA_VISIBLE_DEVICES=-1` first).
+- The trained models and the label map are not in git. Get them from the
+  [v0.1-models release](https://github.com/Naesh-chevy/offline-early-exit-voice-assistant/releases/tag/v0.1-models):
+  unzip `pi_models.zip` into `export/` and put `fsc_labels.json` in `data/prepared/`. The torch checkpoints
+  (`training_checkpoints.zip`) go in `checkpoints/`, only needed for `eval_exits.py` without `--int8_only`.
+- GitHub Actions runs the same test command on every pull request (`.github/workflows/tests.yml`).
 
 Tests marked `device` need the real Raspberry Pi, and tests marked `gpu` need a GPU.
 
@@ -109,6 +126,25 @@ python -m src.encoder.eval_exits --lams 1 2 5 10 --int8 5 10
 - Fluent Speech Commands for the intents (action, object, location).
 
 Both have their own terms of use. Download them yourself with the scripts in `data/`.
+
+## Our own recordings and the wake word sweep
+
+Each of us records about 30 "marvin" clips and 10 clips of each command phrase (the phrase list and labels are in
+`data/record_own.py`). Audio stays out of git (`data/own/` and `data/prepared/` are ignored).
+
+```bash
+python data/record_own.py --list_devices              # find the mic, then add --device N below if needed
+python data/record_own.py --speaker <name>            # 30 wake clips, then 130 command clips; q quits, rerun resumes
+python -m src.wakeword.sweep --own_wake data/own/wake --noise_wav <room noise from the Pi mic>.wav
+python -m src.encoder.eval_exits --lams 10 --int8_only --splits own                  # deployed thresholds
+python -m src.encoder.eval_exits --lams 10 --int8 10 --splits valid test own         # thresholds from valid
+```
+
+Wake clips go to `data/own/wake/<name>_NNN.wav`, commands to `data/own/<name>/NNN.wav` with one row each in
+`data/prepared/fsc_own.csv`. To pool everyone's recordings, copy each person's `data/own/<name>/` folder and
+append their csv rows (without the header) to one `fsc_own.csv`; the paths are relative to the repo root.
+The sweep writes `sweep.csv`, `sweep.png` and `chosen.txt`; `eval_exits` writes `by_speaker.csv`, `by_phrase.csv`
+and `per_clip.csv`, all in a new `results/` folder.
 
 ## AI use
 
