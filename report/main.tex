@@ -1,0 +1,956 @@
+% End-to-end report: offline early-exit voice assistant on a Raspberry Pi 4B
+% build:  cd report && pdflatex main.tex && pdflatex main.tex
+% Every number in this file comes from docs/*.md or results/*.csv in this repo. Anything not yet measured is
+% marked with \TBD{...} and must not be filled in by hand: rerun the script named next to it.
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{graphicx,float,caption}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,automata,fit,backgrounds,calc}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{listings}
+\usepackage{longtable}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,urlcolor=NavyBlue,citecolor=NavyBlue]{hyperref}
+
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,framerule=0.3pt,
+  backgroundcolor=\color{gray!6},columns=fullflexible}
+\setlist{nosep,leftmargin=1.4em}
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\arraystretch}{1.15}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+
+% pending work: shows up red in the PDF, and `grep -n TBD report/main.tex` lists every open item
+\newcommand{\TBD}[1]{\textcolor{BrickRed}{\textbf{[TBD:} #1\textbf{]}}}
+\newcommand{\TBDm}{\textcolor{BrickRed}{\textbf{[TBD]}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ACT}{\textnormal{\textsc{act}}}
+\newcommand{\CONT}{\textnormal{\textsc{continue}}}
+\newcommand{\REJ}{\textnormal{\textsc{reject}}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\definecolor{cAudio}{HTML}{DCEBFA}
+\definecolor{cModel}{HTML}{E4F4E4}
+\definecolor{cExit}{HTML}{FFF2CC}
+\definecolor{cAct}{HTML}{F9DEDC}
+\definecolor{cHw}{HTML}{EDE4F7}
+\tikzset{
+  blk/.style={draw,rounded corners=2pt,minimum height=9mm,minimum width=18mm,align=center,font=\small,fill=#1},
+  blk/.default=white,
+  dec/.style={draw,diamond,aspect=1.7,inner sep=1pt,align=center,font=\scriptsize,fill=cExit},
+  arr/.style={-{Stealth[length=2.2mm]},thick},
+  darr/.style={-{Stealth[length=2.2mm]},thick,dashed},
+  lbl/.style={font=\scriptsize,align=center},
+}
+
+\title{\textbf{An Offline Early-Exit Voice Assistant on a Raspberry Pi 4B}\\[3pt]
+\large From model selection to LED feedback: design, formal model and evaluation}
+\author{ECE 690OD On-Device Deep Learning, UMass Amherst\\
+Team project: Role A (device), Role B (models), Role C (wake word, data, testing)}
+\date{December 2026 \quad (draft, items marked \TBD{\dots} are still open)}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+We build a voice assistant that switches room lights fully offline on a Raspberry Pi 4B. A 33\,KB int8 wake-word
+CNN listens for ``marvin''. A distilled 4-layer Whisper-tiny encoder, cut to 4\,s of audio and with no decoder, maps
+the command straight to an (action, object, location) intent. Exit heads after layers 2, 3 and 4 choose between
+\ACT, \CONT{} and \REJ. They are trained with an asymmetric cost that makes a wrong device action $\lambda$
+times worse than asking the user to repeat. The encoder runs as three int8 TFLite segments, so a layer after an
+early decision is never executed. A device registry checks every command before it goes over MQTT to a GPIO
+listener. That listener drives three room LEDs, plus a green LED that blinks on the wake word and a red LED that
+blinks on a rejection. On the Fluent Speech Commands test set (3793 clips), early exit with reject at $\lambda=10$
+has a 0.92\% wrong-action rate against 1.24\% for the fp32 baseline. Measured on the Pi, it needs 147.6\,ms of
+encoder time per command, against 157.6\,ms for the full int8 encoder and 191.9\,ms for the fp32 encoder. A simple
+expected-latency model built from the per-segment times predicts 147.0\,ms. Own-voice recordings, manual
+end-to-end tests, energy and the final benchmark runs are still open and are marked in the text.
+\end{abstract}
+
+\tableofcontents
+\bigskip
+
+% =====================================================================================================
+\section{Problem and scope}
+\label{sec:scope}
+
+Commercial voice assistants send audio to the cloud. We want one that never lets audio, a transcript or a command
+leave the device, has no cloud path and no LLM, and runs on a \$35-class single-board computer. The scope is
+deliberately small so it can be done safely and measured honestly:
+
+\begin{itemize}
+  \item \textbf{Commands:} lights on and off in the kitchen, bedroom and living room (6 commands).
+  \item \textbf{Vocabulary:} the intent labels of Fluent Speech Commands (FSC): 6 actions, 14 objects, 4 locations.
+        FSC has no ``living room'', so a command with no room (``turn on the lights'') maps to the living room.
+  \item \textbf{Everything else is refused}: the model can hear ``washroom lights'', ``music'' or ``heat'', but the
+        registry has no such device, so nothing is sent and the red LED blinks.
+  \item \textbf{Device:} Raspberry Pi 4 Model B (4\,GB, Cortex-A72 at 1.8\,GHz, 64-bit Raspberry Pi OS Lite, Python 3.13).
+\end{itemize}
+
+The first plan also covered curtains and a thermostat. We dropped them on 2026-11-05 (\code{docs/notes.md}).
+
+\begin{table}[H]\centering\small
+\caption{What the system acts on (\code{src/actuators/registry.py}).}
+\label{tab:commands}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Spoken (examples) & Model output (action / object / location) & Command \\
+\midrule
+``turn on / off the kitchen lights'' & activate$\mid$deactivate / lights / kitchen & \code{kitchen\_lights on$\mid$off} \\
+``turn on / off the bedroom lights'' & activate$\mid$deactivate / lights / bedroom & \code{bedroom\_lights on$\mid$off} \\
+``turn on / off the lights'', ``lights on'' & activate$\mid$deactivate / lights / none & \code{livingroom\_lights on$\mid$off} \\
+anything else & any other label triple & refused (red LED) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================================================
+\section{Model selection}
+\label{sec:models}
+
+\subsection{Speech encoder: Whisper tiny, encoder only}
+We need a model that (i) already knows English speech well, so it transfers to the 23\,k FSC training clips,
+(ii) fits the Pi's CPU budget, and (iii) has a layered structure we can cut into segments. We chose the
+\textbf{Whisper-tiny encoder} (4 pre-LayerNorm transformer layers, $d=384$, 6 heads, FFN 1536, two front-end
+convolutions, about 8\,M parameters).
+
+\begin{itemize}
+  \item \textbf{Pretrained on 680\,k hours} of weakly supervised speech, so it is robust to accents and noise.
+  \item \textbf{No decoder.} For a closed intent set the autoregressive text decoder adds latency and no value. The
+        encoder output goes straight to classification heads, so there is never a transcript.
+  \item \textbf{4\,s instead of 30\,s.} Whisper pads every input to 30\,s (1500 positions). We feed 4\,s and keep
+        only the first 200 positional embeddings, which cuts the attention and FFN cost about $7.5\times$ with no
+        retraining of the positional table.
+  \item \textbf{Only 4 layers}, so exits after layers 2, 3 and 4 give exactly three segments.
+\end{itemize}
+
+\noindent\textbf{Teacher and distillation.} We first fine-tune a Whisper-\emph{base} encoder (6 layers, $d=512$)
+on FSC as the teacher, then distill it into the tiny student (Section~\ref{sec:distill}).
+
+\noindent\textbf{Alternatives we did not take.}
+\begin{itemize}
+  \item \emph{Full ASR plus text NLU or an LLM}: needs the decoder and a second model. It is slower, uses more
+        memory and produces a transcript we do not want.
+  \item \emph{Keyword spotting only} (one CNN with one class per command): very cheap, but it has no compositional
+        intent and no notion of ``unsure''. It also cannot reuse the action/object/location factorisation.
+  \item \emph{wav2vec2 / HuBERT-base}: 12 layers and 95\,M parameters. Too large for a $\sim$150\,ms budget on a
+        Cortex-A72 without heavy pruning.
+\end{itemize}
+
+\subsection{Wake word: depthwise-separable CNN}
+A DS-CNN (one $10\times4$ stride-2 convolution, then four depthwise $3\times3$ + pointwise blocks of width 64, then
+a 2-way linear layer, under 100\,k parameters) classifies the last 1\,s of audio as ``marvin'' or not. It is trained
+on Speech Commands v2 with batch-norm folding and our own quantisation-aware training (straight-through estimator),
+then converted to a full-int8 TFLite file of 33.2\,KB. Noise-only and near-silent windows are added as negatives
+(\code{noise\_neg\_frac}$=0.25$). Without them, false accepts on held-out noise were about 2100 per hour (int8).
+
+\subsection{Prior method for comparison: QUADS}
+We reproduce a QUADS-style baseline (Interspeech 2025): alternating distillation epochs and k-means weight-sharing
+epochs at 8 and 4 bits (\code{src/baselines/quads.py}). The weights stay fp32 in memory, so it saves storage but
+not compute. On the Pi the 8-bit model runs at 192.9\,ms, about the same as the naive fp32 model.
+
+% =====================================================================================================
+\section{Why early exit, and why a three-way decision}
+\label{sec:why}
+
+Most spoken commands are easy. ``Turn on the kitchen lights'' is often decided correctly after two of four
+layers. A fixed-depth network pays the full cost for every utterance, so early exit lets the \emph{input} decide
+the depth. On a device with no accelerator, encoder time is the largest part of the response time
+(Section~\ref{sec:eval}), and every skipped layer is CPU time and energy saved.
+
+For a device that switches real things, the costs of mistakes are \emph{asymmetric}. Switching on the wrong light
+is worse than saying ``please repeat''. A plain confidence threshold only trades accuracy for speed. Our exits
+also have a third way out:
+\begin{description}
+  \item[\ACT] confident: stop here and send the command;
+  \item[\CONT] not sure yet: run the next segment;
+  \item[\REJ] not going to be sure: stop and ask the user to repeat (red LED).
+\end{description}
+The decision head learns this choice from a cost table in which a wrong \ACT{} costs $\lambda$ and a \REJ{} costs
+1 (Section~\ref{sec:loss}). We wrote the exit heads, the decision logic, the asymmetric loss, the threshold policy
+and the segmented runtime ourselves, with no early-exit library.
+
+% =====================================================================================================
+\section{Design decisions and why}
+\label{sec:decisions}
+These are the choices the team made on purpose. They are collected from the Role B overview deck,
+\code{docs/notes.md}, \code{docs/PROGRESS\_REPORT.md} and \code{docs/PI\_SETUP.md}. They are listed here so the group can
+see what was decided and why before reopening anything, and so the paper can cite them. \textbf{Open} marks a
+decision that Section~\ref{sec:gaps} asks the group to confirm.
+
+\begin{footnotesize}
+\begin{longtable}{@{}p{0.23\linewidth}p{0.385\linewidth}p{0.23\linewidth}p{0.07\linewidth}@{}}
+\caption{Decision log.}\label{tab:decisions}\\
+\toprule
+Decision & Why & Not chosen (and why) & Role \\
+\midrule
+\endfirsthead
+\toprule
+Decision & Why & Not chosen (and why) & Role \\
+\midrule
+\endhead
+\multicolumn{4}{@{}l}{\textbf{Scope}}\\
+Lights only, three rooms (2026-11-05) & Fits the time and hardware. Everything else maps to no device and is refused & curtains, thermostat (FSC has no such labels; needs own data) & B \\
+No room said $\Rightarrow$ living room & FSC has no ``living room''; ``turn on the lights'' has location \emph{none} & retraining with own ``living room'' clips & B \\
+``marvin'' as wake word & A Speech Commands v2 word, so thousands of real recordings & a custom word (no data) & B \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Models}}\\
+Encoder only, no decoder & We need intent classes, not a transcript; dropping the decoder removes most of the compute & ASR + NLU or LLM (slower, makes a transcript) & B \\
+4\,s window, not 30\,s & Commands are short; keeps 200 of 1500 positions & 30\,s padding ($7.5\times$ more work) & B \\
+Distil Whisper-base into tiny & Tiny fits the Pi; the FSC-fine-tuned teacher (95.2\% validation intent) passes on accuracy tiny would not reach alone & tiny trained alone (weaker) & B \\
+Teacher trained 6 epochs, not 10 & At 10 epochs it overfit (95.9\% peak, 92.8\% at the end); the 95.2\% checkpoint is kept & longer training & B \\
+Training budgets & teacher 6, student 6, exit heads 5, naive 5 epochs; wake word 30 + 8 QAT & -- & B \\
+Own QAT, then TFLite int8 conversion, for the wake word & \code{tensorflow-model-optimization} does not work with Keras 3; TFLite picks its own activation scales & TF-MOT QAT & B \\
+Noise-only negatives for the wake word & The first model had $\sim$2118 false accepts/h on noise, because the ``other'' class had only spoken words & more epochs alone & B \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Early exit (the novel part, our own code)}}\\
+Exits after layers 2, 3, 4 & Four layers give three segments & an exit after every layer & B \\
+Three-way decision (\ACT/\CONT/\REJ) & A wrong action is worse than ``please repeat''; plain early exit cannot refuse & stop/continue only; entropy exits & B \\
+Asymmetric cost, $\lambda\in\{1,2,5,10\}$ & One knob for safety vs.\ speed; $\lambda=1$ is the symmetric case & a fixed confidence threshold & B \\
+\CONT{} costs 0.2 per segment & Early exit is taken only when confident & no compute price & B \\
+Thresholds picked on validation by $\lambda\cdot$wrong + reject & The first placeholder thresholds were far too loose; tuned values are 0.98--0.99 & hand-set thresholds & B \\
+Deployed model: $\lambda=10$, early exit + reject & Fewest wrong actions (0.92\%), still skips some layer-4 work & $\lambda=2$ (more early exits, $\sim$2$\times$ wrong) & B, \textbf{open} \\
+Threshold selection ignores compute & Noticed after the results: adding 0.2 per segment gives 44\% early exits at 1.03\% wrong & compute-aware rule, not adopted yet; report both & B, \textbf{open} \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Export and runtime}}\\
+Own TF-op rebuild of the encoder & \code{ai-edge-torch} does not run on Windows; parity tests: fp32 TFLite matches PyTorch to $\sim10^{-6}$ & ai-edge-torch & B \\
+Three int8 segments, Python handoff & Later segments really never run; call counters prove it & one graph with internal branches & B \\
+\CONT{} mask applied in Python & A $-10^4$ logit inside the graph would ruin the int8 range & mask in the graph & B \\
+Full-integer int8 & 8.3\,MB vs.\ 31.4\,MB; $\le0.1$\,pt more wrong actions; the Pi has no GPU & fp16, dynamic range & B \\
+Runtime without torch or TF & \code{ai-edge-litert} only; torch would add $\sim$250\,MB RSS and is not on the Pi & full stack on the Pi & A \\
+Checkpoint every epoch, \code{--resume} & A Colab disconnect loses at most one epoch & -- & B \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Device and hardware}}\\
+Raspberry Pi 4B (not Pi 5) & The board the team has & Pi 5 (named in the proposal) & A \\
+Pi OS Lite 64-bit, headless & Less background load while measuring; 64-bit needed for the litert wheels & desktop image & A \\
+Performance governor, 4 threads, 3 sessions with cool-down & Repeatable timing; temperature and throttle flags logged every 10\,s & default governor & A \\
+Mic resampled in ALSA, capture gain 71\% & 48\,kHz-only USB mic; at 100\% gain the input clipped (0/2 correct vs.\ 5/5) & resampling in code & A \\
+VAD threshold from 1.5\,s of room noise & Room hiss sat at the fixed 0.01 threshold & fixed threshold & A \\
+Cooldown and buffer clear after each command & A false wake inside a command restarted the loop & -- & A \\
+Two processes: voice loop + GPIO listener (MQTT) & Hardware access stays out of the model process; the listener reports state on \code{home/status} & GPIO inside the pipeline & A \\
+Status LEDs driven by the listener via \code{home/indicator} & The listener already owns the pins; the voice loop never touches GPIO & a second GPIO owner (pin conflicts) & A \\
+All pins in \code{configs/device.yaml} only & The wiring may change; one file to edit (Section~\ref{sec:wiring}) & pins in scripts & A \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Process}}\\
+Branch, PR, one review; no force push & Parallel work, nothing lands unreviewed & direct commits to \code{main} & all \\
+Numbers only from scripts; CSVs carry the git hash & No hand-typed numbers; ``not measured'' when not measured; negative results kept & -- & all \\
+Models in GitHub releases (v0.1-models, v0.2-quads) & Too large for git & Git LFS & B \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+
+% =====================================================================================================
+\section{Formal model of the system}
+\label{sec:math}
+
+This section gives the system as one set of equations, from the waveform to the LED. The notation follows the
+code. Exits are numbered $k=1,2,3$ and sit after encoder layers $\ell_k\in\{2,3,4\}$.
+
+\subsection{Audio front end}
+\label{sec:frontend}
+The microphone gives samples $x[n]\in[-1,1]$ at $f_s=16$\,kHz into a ring buffer $\mathcal{B}$ that keeps the
+newest $2$\,s. A command clip is cut or zero-padded to $N=Wf_s$ samples with $W=4$\,s (the wake word uses
+$W=1$\,s). With a Hann window $w[\cdot]$ of length $N_\text{fft}=400$ (25\,ms) and hop $H=160$ (10\,ms), frame $t$
+has the short-time spectrum
+\begin{equation}
+  X_t[f] = \sum_{m=0}^{N_\text{fft}-1} x[tH+m]\,w[m]\,e^{-j2\pi fm/N_\text{fft}}, \qquad f=0,\dots,N_\text{fft}/2 .
+\end{equation}
+With the 80-band Slaney mel filterbank $\mathbf{F}\in\R^{80\times201}$, the Whisper-compatible log-mel features are
+\begin{equation}
+  S_{b,t} = \log_{10}\!\Big(\max\big(\varepsilon,\ \textstyle\sum_f F_{b,f}\,|X_t[f]|^2\big)\Big),\quad
+  \tilde S_{b,t} = \max\!\big(S_{b,t},\ \max_{b',t'} S_{b',t'}-8\big),\quad
+  \mathbf{M} = \tfrac14\big(\tilde{\mathbf S}+4\big),
+\end{equation}
+so $\mathbf{M}\in\R^{80\times T}$ with $T=W/(H/f_s)=400$ frames for 4\,s and 100 frames for 1\,s.
+
+\paragraph{Voice activity.} For 30\,ms frames $\mathbf{x}_j$ the VAD flag is
+$v_j=\mathbb{1}[\operatorname{rms}(\mathbf{x}_j)>\theta_v]$, held for $h=10$ frames after the last positive frame
+(300\,ms hangover). At start-up the threshold is set from 1.5\,s of room noise:
+\begin{equation}
+  \theta_v = \min\!\Big(0.04,\ \max\big(\theta_\text{cfg},\ 3\cdot\operatorname{median}_j \operatorname{rms}(\mathbf{x}^{\text{noise}}_j)\big)\Big),
+  \qquad \theta_\text{cfg}=0.01 .
+\end{equation}
+
+\subsection{Wake-word detector}
+Every $\Delta=0.25$\,s the DS-CNN $g_\phi$ scores the last second of the buffer:
+\begin{equation}
+  p^{\text{wake}}_\tau = \operatorname{softmax}\big(g_\phi(\mathbf{M}^{(1\,\text{s})}_\tau)\big)_{\text{marvin}},
+  \qquad \text{wake at } \tau \iff p^{\text{wake}}_\tau \ge \theta_w\ (=0.5 \text{ by default}).
+\end{equation}
+Its duty cycle is $\rho = t_\text{wake}/\Delta = 3.4\,\text{ms}/250\,\text{ms}\approx1.4\%$ of one core on the Pi.
+If $q$ is the probability that one non-wake window crosses $\theta_w$, the false-accept rate is at most
+$\text{FA/h}\le q\cdot 3600/\Delta = 14\,400\,q$. This is why even a small $q$ matters, and why the threshold
+sweep and the real room-noise recording are still needed (Section~\ref{sec:tbd}).
+
+\subsection{Encoder, segments and exit heads}
+\label{sec:encoder}
+The convolutional front end $c(\cdot)$ (two 1-D convolutions, the second with stride 2, plus sinusoidal positions)
+gives $\mathbf{h}^{(0)}=c(\mathbf M)\in\R^{200\times384}$. Each layer is a pre-LN transformer block
+\begin{equation}
+  \mathbf{u}=\mathbf{h}^{(l-1)}+\operatorname{MHSA}\big(\operatorname{LN}(\mathbf{h}^{(l-1)})\big),\qquad
+  \mathbf{h}^{(l)}=\mathbf{u}+\operatorname{FFN}\big(\operatorname{LN}(\mathbf u)\big),\qquad l=1,\dots,4 .
+\end{equation}
+Exit $k$ mean-pools the hidden state after layer $\ell_k$ and applies a small shared layer:
+\begin{equation}
+  \mathbf{z}_k=\operatorname{GELU}\!\Big(\mathbf{W}_k\operatorname{LN}\big(\tfrac{1}{200}\textstyle\sum_{t}\mathbf{h}^{(\ell_k)}_t\big)+\mathbf{b}_k\Big)\in\R^{256},
+\end{equation}
+followed by linear heads giving the intent distributions
+$\mathbf{p}^{a}_k\in\Delta^{6}$, $\mathbf{p}^{o}_k\in\Delta^{14}$, $\mathbf{p}^{\ell oc}_k\in\Delta^{4}$, and a decision
+distribution
+\begin{equation}
+  \mathbf{d}_k=\operatorname{softmax}(\mathbf{U}_k\mathbf{z}_k)=\big(d_k^{\ACT},d_k^{\CONT},d_k^{\REJ}\big),
+  \qquad d_3^{\CONT}\equiv0 ,
+\end{equation}
+because the last exit's \CONT{} logit is masked: nothing is left to run.
+The predicted intent at exit $k$ is $\hat{\mathbf y}_k=(\argmax\mathbf p^a_k,\argmax\mathbf p^o_k,\argmax\mathbf p^{\ell oc}_k)$.
+
+\paragraph{Segmentation.} The deployed encoder is three int8 TFLite files:
+$\mathcal S_1=\{c,\ \text{layers }1\text{--}2,\ \text{exit }1\}$, $\mathcal S_2=\{\text{layer }3,\ \text{exit }2\}$,
+$\mathcal S_3=\{\text{layer }4,\ \text{exit }3\}$. Segment $k$ is called only when the policy reaches exit $k$,
+and each segment counts its calls, so a test can check that later segments never run.
+
+\paragraph{Quantisation.} Each tensor uses affine int8 quantisation with scale $s$ and zero point $z$:
+\begin{equation}
+  q=\operatorname{clamp}\big(\operatorname{round}(x/s)+z,\,-128,\,127\big),\qquad \hat x=s\,(q-z).
+\end{equation}
+Each segment has its own scales, so the hidden state is passed on by requantising
+$q'=\operatorname{round}\big(\tfrac{s}{s'}(q-z)\big)+z'$ (done in Python between segments). The \CONT{} mask of the
+last exit is applied after dequantisation, because a $-10^4$ logit inside the graph would ruin the int8 range.
+
+\subsection{Audio-to-intent pipeline as a composition}
+With the registry map $r$ from intent triples to the device set $\mathcal D$ (Table~\ref{tab:commands}) and the
+safety check $\operatorname{chk}:\mathcal D\times\mathcal A\to\{\text{ok},\text{refused}\}$, the whole command path is
+\begin{equation}
+  \Phi(x) =
+  \begin{cases}
+    r\big(\hat{\mathbf y}_{K}\big) & \text{if } \delta_K=\ACT,\ r(\hat{\mathbf y}_K)\neq\bot,\ \operatorname{chk}(r(\hat{\mathbf y}_K))=\text{ok},\\
+    \bot\ (\text{reject, red LED}) & \text{otherwise,}
+  \end{cases}
+\end{equation}
+\begin{equation}
+  \hat{\mathbf y}_k = \text{heads}_k\circ f_{\ell_k}\circ\dots\circ f_1\circ c\circ \mathbf M(x),
+\end{equation}
+where $K$ is the stopping exit and $\delta_K$ the decision there, both defined by the policy below.
+For example $r(\text{activate},\text{lights},\text{none})=$ \code{livingroom\_lights on}, and any triple outside
+Table~\ref{tab:commands} maps to $\bot$.
+
+\subsection{Early-exit decision criteria}
+\label{sec:policy}
+\begin{definition}[Threshold policy, \code{src/encoder/policy.py}]
+With act thresholds $\tau^\text{act}_k$ and reject thresholds $\tau^\text{rej}_k$, the decision at exit $k$ is
+\begin{equation}
+  \delta_k=
+  \begin{cases}
+    \ACT & d_k^{\ACT}\ge\tau^\text{act}_k,\\
+    \REJ & d_k^{\ACT}<\tau^\text{act}_k \text{ and } \big(k=3 \ \text{ or }\ d_k^{\REJ}\ge\tau^\text{rej}_k\big),\\
+    \CONT & \text{otherwise,}
+  \end{cases}
+\end{equation}
+and the stopping exit is $K=\min\{k:\delta_k\neq\CONT\}\le 3$. The deployed thresholds, picked on the validation
+split for $\lambda=10$, are $\boldsymbol\tau^\text{act}=(0.99,0.99,0.99)$ and $\boldsymbol\tau^\text{rej}=(0.9,0.9,\cdot)$.
+\end{definition}
+
+\paragraph{Relation to entropy-based exits.} The classic criterion (BranchyNet) exits when the normalised entropy of
+the class posterior is low:
+\begin{equation}
+  \bar H_k=-\frac{1}{\log|\mathcal Y|}\sum_{y}p_k(y)\log p_k(y)\ \le\ \tau^H_k ,
+\end{equation}
+with, for factorised heads, $\bar H_k$ the sum of the action, object and location entropies. That rule can only
+choose between ``stop'' and ``go on''. It has no way to refuse, and it treats every error the same. Our decision
+head instead learns $d_k^{\ACT}$ as an estimate of the posterior probability that acting now is right, with the
+$\lambda$-weighted cost built in. We use the entropy rule only as a reference point. \TBD{optional ablation:
+entropy exit vs.\ learned decision head at equal mean exit, if time allows (Role B).}
+
+\subsection{Asymmetric cost and training objective}
+\label{sec:loss}
+For a training sample with true intent $\mathbf y$, the soft probability that exit $k$ is right is
+\begin{equation}
+  \pi_k=p^a_k(y_a)\;p^o_k(y_o)\;p^{\ell oc}_k(y_{\ell oc}).
+\end{equation}
+The cost of each decision is
+\begin{equation}
+  C_k(\ACT)=\lambda\,(1-\pi_k),\qquad C_k(\REJ)=1,\qquad C_k(\CONT)=c=0.2,
+\end{equation}
+and the decision loss is the expected cost under the decision head,
+$\mathcal L^\text{dec}_k=\sum_{a}d_k^{a}\,C_k(a)$. Each exit also gets plain cross-entropy so the intent heads learn
+early. The final exit teaches the earlier ones through a KL term on detached targets. In total:
+\begin{equation}
+  \mathcal L=\sum_{k=1}^{3}w_k\Big[\underbrace{\textstyle\sum_{h\in\{a,o,\ell oc\}}\operatorname{CE}(\mathbf p^h_k,y_h)}_{\text{supervised}}
+  +\beta\,\mathcal L^\text{dec}_k\Big]
+  +\gamma\sum_{k<3}\sum_{h}\operatorname{KL}\big(\operatorname{sg}(\mathbf p^h_3)\,\Vert\,\mathbf p^h_k\big),
+\end{equation}
+with $\mathbf w=(0.3,0.3,0.4)$, $\beta=1$, $\gamma=0.5$ and $\lambda\in\{1,2,5,10\}$.
+
+\begin{proposition}[Bayes-optimal decision for the cost table]
+Let $\pi$ be the true probability that the current prediction is right, and $V_{k+1}$ the expected cost of the best
+policy from exit $k+1$ on. The cost-minimising decision is
+\[
+  \delta^\star_k=\argmin\big\{\lambda(1-\pi),\ 1,\ c+\E[V_{k+1}]\big\}.
+\]
+At the last exit (no \CONT), it acts if and only if
+\begin{equation}
+  \lambda(1-\pi)\le1 \iff \pi\ \ge\ \pi^\star(\lambda)=1-\frac1\lambda .
+\end{equation}
+\end{proposition}
+\noindent For $\lambda=1$, $\pi^\star=0$ (always act). For $\lambda=10$, $\pi^\star=0.9$: act only when at least 90\%
+sure. At an earlier exit, \CONT{} is optimal while $c+\E[V_{k+1}]<\min(\lambda(1-\pi),1)$. So a larger \CONT{} price
+$c$ pushes towards stopping early, and a larger $\lambda$ pushes towards rejecting or continuing. The tuned
+thresholds (0.99) sit above $\pi^\star$ because $d_k^{\ACT}$ is a learned, imperfectly calibrated estimate of $\pi$.
+
+\paragraph{Threshold selection.} Thresholds are picked on the validation split by a grid search that minimises the
+same asymmetric risk, measured on the policy's outputs:
+\begin{equation}
+  \boldsymbol\tau^\star=\argmin_{\boldsymbol\tau}\ \lambda\cdot\operatorname{FAR}(\boldsymbol\tau)+\operatorname{RR}(\boldsymbol\tau),
+  \qquad
+  \operatorname{FAR}=\tfrac1n\#\{\delta_K=\ACT,\ \hat{\mathbf y}_K\neq\mathbf y\},\quad
+  \operatorname{RR}=\tfrac1n\#\{\delta_K=\REJ\}.
+\end{equation}
+
+\subsection{Distillation objective}
+\label{sec:distill}
+The student $s$ learns from the FSC-fine-tuned Whisper-base teacher $t$ with
+\begin{equation}
+  \mathcal L^\text{KD}=\alpha_\text{task}\operatorname{CE}(s,y)
+  +\alpha_\text{kd}\,T^2\operatorname{KL}\!\big(\operatorname{softmax}(t/T)\,\Vert\,\operatorname{softmax}(s/T)\big)
+  +\alpha_\text{feat}\sum_{(i,j)}\big\|\mathbf P_i\mathbf h^{(i)}_s-\mathbf h^{(j)}_t\big\|_2^2,
+\end{equation}
+with $T=2$, $\alpha=(1,1,0.5)$ and layer pairs $(i,j)\in\{(2,2),(3,4),(4,6)\}$. The $T^2$ factor keeps the gradient
+scale independent of $T$.
+
+\subsection{Latency, compute and the accuracy trade-off}
+\label{sec:latmodel}
+Let $t_k$ be the time of segment $k$ and $P_k=\Pr[K=k]$ the exit distribution. Segment $k$ runs exactly when $K\ge k$, so
+\begin{equation}
+  \E[T_\text{enc}]=\sum_{k=1}^{3}t_k\Pr[K\ge k]=t_1+t_2(1-P_1)+t_3(1-P_1-P_2),
+  \qquad
+  S=1-\frac{\E[T_\text{enc}]}{t_1+t_2+t_3}.
+  \label{eq:elat}
+\end{equation}
+The same formula with MACs $m_k$ in place of $t_k$ gives the expected compute. With $T_\text{feat}$ the feature time,
+the response time after the user stops speaking is
+\begin{equation}
+  T_\text{resp}=T_\text{vad}+T_\text{feat}+\E[T_\text{enc}]+T_\text{mqtt}+T_\text{gpio},
+  \qquad \operatorname{RTF}=\frac{T_\text{feat}+\E[T_\text{enc}]}{W},
+\end{equation}
+where $T_\text{vad}$ is the end-of-speech detection delay (300\,ms hangover plus up to 100\,ms of polling).
+
+\paragraph{Check against the Pi.} With the measured medians $t=(78.3,45.3,33.4)$\,ms for $\lambda=10$ and the exit
+counts $0/60/140$ of 200 clips, Eq.~\eqref{eq:elat} gives
+$\E[T_\text{enc}]=78.3+45.3+0.7\cdot33.4=147.0$\,ms, against \textbf{147.6\,ms measured}. For $\lambda=5$,
+$t=(81.2,45.5,45.1)$\,ms and $0/99/101$ give $149.5$\,ms, against $150.1$\,ms measured. The model is within 0.5\%,
+so segment times add up and the Python handoff between segments costs well under a millisecond.
+
+\paragraph{Trade-off.} Over the threshold vector, the operating point solves the constrained problem
+\begin{equation}
+  \min_{\boldsymbol\tau}\ \lambda\operatorname{FAR}(\boldsymbol\tau)+\operatorname{RR}(\boldsymbol\tau)
+  \quad\text{s.t.}\quad \E_{\boldsymbol\tau}[T_\text{enc}]\le T_\text{max},
+\end{equation}
+or, with a multiplier $\mu\ge0$,
+\begin{equation}
+  \min_{\boldsymbol\tau}\ \lambda\operatorname{FAR}(\boldsymbol\tau)+\operatorname{RR}(\boldsymbol\tau)+\mu\,\E_{\boldsymbol\tau}[T_\text{enc}],
+\end{equation}
+whose solutions over $\mu\ge0$ trace the accuracy--latency Pareto front. Small $\lambda$ moves along it towards
+early exits (at $\lambda=1$ the mean exit is 1.00) and about twice the wrong actions. Large $\lambda$ keeps the
+full-encoder error rate while still skipping some of layer 4 (Table~\ref{tab:fsc}). \TBD{Pareto plot of FAR vs.\
+$\E[T_\text{enc}]$ over the threshold grid, from the per-clip CSVs of \code{bench\_exits.py} (Role B).}
+
+\subsection{Finite-state machine: wake word, command and LED status}
+\label{sec:fsm}
+The run-time behaviour (\code{Pipeline.run\_live} plus the LED listener) is a Mealy machine
+\begin{gather}
+  \mathcal M=(Q,\Sigma,\Gamma,\delta,\omega,q_0),\qquad q_0=\textsf{IDLE},\\
+  Q=\{\textsf{IDLE},\ \textsf{CAPTURE},\ \textsf{INFER},\ \textsf{ACTUATE},\ \textsf{REJECT},\ \textsf{COOLDOWN}\}.\notag
+\end{gather}
+Inputs $\Sigma$ are the events that drive it: \textsf{tick} (every $\Delta$), $p^\text{wake}\ge\theta_w$,
+\textsf{eos} (end of speech: more than 1\,s since the wake and $v=0$, or $W=4$\,s reached), the decision outcome
+$\Phi(x)\in\mathcal D\cup\{\bot\}$, and the cooldown timeout $t_c=1$\,s. Outputs $\Gamma$ are the LED and MQTT
+actions. Table~\ref{tab:fsm} gives the transition function $\delta$ and output function $\omega$; Figure~\ref{fig:fsm}
+draws them.
+
+\begin{table}[H]\centering\small
+\caption{Transitions $\delta(q,\sigma)$ and outputs $\omega(q,\sigma)$ of the run-time FSM.}
+\label{tab:fsm}
+\begin{tabular}{llll}
+\toprule
+State $q$ & Input $\sigma$ & Next $\delta(q,\sigma)$ & Output $\omega(q,\sigma)$ \\
+\midrule
+\textsf{IDLE} & \textsf{tick}, $p^\text{wake}<\theta_w$ & \textsf{IDLE} & -- \\
+\textsf{IDLE} & \textsf{tick}, $p^\text{wake}\ge\theta_w$ & \textsf{CAPTURE} & beep; \textbf{green blink} (\code{home/indicator} \{wake\}) \\
+\textsf{CAPTURE} & \textsf{eos} & \textsf{INFER} & -- \\
+\textsf{INFER} & $\Phi(x)=(r,a)\in\mathcal D$ & \textsf{ACTUATE} & MQTT \code{home/$r$/set} $\{a\}$ \\
+\textsf{INFER} & $\Phi(x)=\bot$ & \textsf{REJECT} & \textbf{red blink} (\code{home/indicator} \{reject\}) \\
+\textsf{ACTUATE} & status received or 1\,s timeout & \textsf{COOLDOWN} & room LED $L_r\leftarrow\mathbb 1[a=\text{on}]$ \\
+\textsf{REJECT} & -- & \textsf{COOLDOWN} & room LEDs unchanged \\
+\textsf{COOLDOWN} & $t_c$ elapsed & \textsf{IDLE} & clear ring buffer $\mathcal B$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>={Stealth[length=2.4mm]},
+  every state/.style={draw,thick,minimum size=15mm,font=\footnotesize\sffamily,align=center},
+  e/.style={font=\scriptsize,align=center}]
+  \node[state,initial,initial text={},fill=cAudio] (I) at (0,0) {IDLE};
+  \node[state,fill=cAudio] (C) at (3.9,0) {CAPTURE};
+  \node[state,fill=cModel] (N) at (7.5,0) {INFER};
+  \node[state,fill=cHw] (A) at (11,1.8) {ACTUATE};
+  \node[state,fill=cAct] (R) at (11,-1.8) {REJECT};
+  \node[state,fill=gray!15] (K) at (14.5,0) {COOL-\\DOWN};
+  \path[->,thick]
+    (I) edge[loop above] node[e,above]{$p^\text{wake}<\theta_w$} ()
+    (I) edge node[e,above]{$p^\text{wake}\ge\theta_w$ /\\\textcolor{ForestGreen}{\textbf{green}} + beep} (C)
+    (C) edge node[e,above]{\textsf{eos}} (N)
+    (N) edge node[e,above,sloped]{$\Phi(x)\in\mathcal D$ / \code{set}} (A)
+    (N) edge node[e,below,sloped]{$\Phi(x)=\bot$ / \textcolor{BrickRed}{\textbf{red}}} (R)
+    (A) edge node[e,above,sloped,pos=0.45]{status /\\$L_r\!\leftarrow\!a$} (K)
+    (R) edge node[e,below,sloped]{--} (K);
+  \draw[->,thick] (K.south) -- ++(0,-2.3) -| node[e,pos=0.25,below]{$t_c$ elapsed / clear $\mathcal B$} (I.south);
+\end{tikzpicture}
+\caption{Run-time FSM. Green and red are the status LEDs (pins in Table~\ref{tab:leds}). The three room LEDs change only on the
+\textsf{ACTUATE} path.}
+\label{fig:fsm}
+\end{figure}
+
+\paragraph{LED state.} The LED board has state $\mathbf L=(L_\text{kit},L_\text{bed},L_\text{liv})\in\{0,1\}^3$ and two
+blink timers. A command $(r,a)$ updates only its own room:
+\begin{equation}
+  L_{r'}^{+}=\begin{cases}\mathbb 1[a=\text{on}] & r'=r\\ L_{r'} & r'\neq r\end{cases}
+\end{equation}
+Each status LED is a timed automaton
+$\textsf{OFF}\xrightarrow{\text{event}}(\textsf{ON}\xrightarrow{0.15\,\text{s}}\textsf{OFF}\xrightarrow{0.15\,\text{s}})^{3}\textsf{OFF}$,
+so a blink lasts 0.9\,s and runs in the background without blocking the voice loop. A new event during a blink
+restarts it. The listener also emits \textbf{red} on its own when it refuses a malformed or out-of-registry
+\code{set} message, so a rejection is visible whichever side catches it.
+
+\paragraph{Properties.} (i) \emph{Safety:} \textsf{ACTUATE} is reachable only through \textsf{INFER} with
+$\delta_K=\ACT$ and a passed registry check, so no unchecked command can reach a pin. (ii) \emph{Liveness:} every
+path from \textsf{CAPTURE} returns to \textsf{IDLE} within $W+T_\text{enc}+1\,\text{s}+t_c\approx6.2$\,s. (iii)
+\emph{No self-trigger:} clearing $\mathcal B$ in \textsf{COOLDOWN} means the next wake needs 1\,s of fresh audio, so
+the tail of a command cannot re-wake the loop. These properties are checked by unit tests with a mock broker
+and fake LEDs (\code{tests/test\_pipeline.py}, \code{tests/test\_actuators.py}).
+
+% =====================================================================================================
+\section{System architecture}
+\label{sec:arch}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 9mm,
+  blk/.style={draw,rounded corners=2pt,minimum height=10mm,minimum width=19mm,align=center,font=\footnotesize,fill=#1}]
+  % row 1: audio
+  \node[blk=cAudio] (mic) {USB mic\\16\,kHz};
+  \node[blk=cAudio,right=of mic] (ring) {ring buffer\\+ VAD};
+  \node[blk=cModel,right=of ring] (wake) {wake DS-CNN\\int8, 33\,KB};
+  \node[blk=cAudio,right=of wake] (feat) {log-mel\\$80\times400$};
+  % row 2: segmented encoder
+  \node[blk=cModel,below=14mm of mic] (s1) {$\mathcal S_1$: conv,\\L1--L2, exit 1};
+  \node[dec,right=8mm of s1] (d1) {exit 1};
+  \node[blk=cModel,right=8mm of d1] (s2) {$\mathcal S_2$: L3,\\exit 2};
+  \node[dec,right=8mm of s2] (d2) {exit 2};
+  \node[blk=cModel,right=8mm of d2] (s3) {$\mathcal S_3$: L4,\\exit 3};
+  \node[dec,right=8mm of s3] (d3) {exit 3};
+  % row 3: actuation
+  \node[blk=cAct,below=16mm of d2] (reg) {registry\\check};
+  \node[blk=cHw,right=12mm of reg] (mqtt) {MQTT broker\\\code{home/*}};
+  \node[blk=cHw,right=12mm of mqtt] (lis) {GPIO listener\\3 room + 2 status};
+  \node[blk=cAct,left=12mm of reg] (red) {red LED\\(reject)};
+  \path[arr] (mic) edge (ring) (ring) edge node[lbl,above]{every\\0.25\,s} (wake)
+    (wake) edge node[lbl,above]{wake} (feat);
+  \draw[arr] (feat.south) -- ++(0,-5mm) -| (s1.north);
+  \path[arr] (s1) edge (d1) (d1) edge node[lbl,above]{\CONT} (s2) (s2) edge (d2)
+    (d2) edge node[lbl,above]{\CONT} (s3) (s3) edge (d3)
+    (reg) edge node[lbl,above]{ok} (mqtt) (mqtt) edge (lis);
+  \draw[darr] (d1.south) |- node[lbl,pos=0.25,left]{\ACT} ($(reg.north)+(-3mm,5mm)$) -- ($(reg.north)+(-3mm,0)$);
+  \draw[darr] (d2.south) -- node[lbl,right]{\ACT} (reg.north);
+  \draw[arr] (d3.south) |- node[lbl,pos=0.25,right]{\ACT} ($(reg.north)+(3mm,5mm)$) -- ($(reg.north)+(3mm,0)$);
+  \draw[arr,BrickRed] (reg) -- node[lbl,below]{\REJ{} or\\refused} (red);
+  \draw[darr,ForestGreen] (wake.north) -- ++(0,5mm) -| node[lbl,pos=0.22,above]{\code{home/indicator}: wake $\to$ green LED} (lis.north east);
+\end{tikzpicture}
+\caption{Data flow on the Pi. Dashed arrows are early decisions. Any \REJ{}, or an intent the
+registry refuses, blinks the red LED (also sent on \code{home/indicator}); no room LED changes.}
+\label{fig:arch}
+\end{figure}
+
+\noindent The system runs as two processes on the Pi:
+\begin{itemize}
+  \item \textbf{Voice process} (\code{python -m src.runtime.pipeline}): microphone, ring buffer, VAD, wake word,
+        features, segmented encoder and policy, intent-to-command mapping, registry check and MQTT client. It does
+        not import torch or TensorFlow (a test checks this). Torch alone would add about 250\,MB of RSS.
+  \item \textbf{LED listener} (\code{python -m src.actuators.gpio}): owns all GPIO pins. It subscribes to
+        \code{home/+/set} and \code{home/indicator}, keeps one on/off state per room, and publishes all room states
+        retained on \code{home/status} after every command. The voice process waits up to 1\,s for that status and
+        prints ``LED confirmed by listener'' or says the listener did not answer.
+\end{itemize}
+Splitting them keeps hardware access out of the model process, lets the listener run as a service, and lets the
+laptop run the same voice loop with an in-memory broker and fake LEDs (\code{--dry\_run}).
+
+\paragraph{MQTT topics.}
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+Topic & Payload & Meaning \\
+\midrule
+\code{home/<device>/set} & \code{\{"action":"on","value":null\}} & switch a room light (sent only after the registry check) \\
+\code{home/status} (retained) & \code{\{"kitchen\_lights":"on",\dots\}} & listener's view of all rooms after a command \\
+\code{home/indicator} & \code{\{"event":"wake"|"reject","why":\dots\}} & blink the green or red status LED \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Logging.} Every live run writes \code{results/<stamp>\_live\_session/} with \code{timeline.txt} (every wake
+check with $p^\text{wake}$, then the command, the LED state, cooldown and buffer clear), \code{wake\_log.csv},
+\code{events.csv} and the session audio. \code{--replay file.wav} feeds a recording back through the same loop, so a
+session can be rerun with other thresholds.
+
+% =====================================================================================================
+\section{Hardware and LED integration}
+\label{sec:hw}
+
+\subsection{Platform}
+Raspberry Pi 4B (4\,GB) in a fanless case, 5\,V/3\,A USB-C supply, USB earphone microphone (AB13X; its 48\,kHz-only
+capture is resampled to 16\,kHz mono by ALSA, see \code{docs/PI\_SETUP.md} \S7), mosquitto on the Pi. Benchmarks use
+the \code{performance} governor and \code{ai-edge-litert} 2.4.1 with XNNPACK on 4 threads.
+
+\subsection{LED board}
+Five LEDs, each wired GPIO $\to$ 220\,$\Omega$ $\to$ LED anode, cathode $\to$ GND. Pins live in
+\code{configs/device.yaml}; a status pin that clashes with a room pin is refused at start.
+
+\begin{table}[H]\centering\footnotesize
+\caption{LED assignment as configured now (BCM numbering). Generated from \code{configs/device.yaml} by
+\code{python report/gen\_pins.py}; rerun it after a rewire.}
+\label{tab:leds}
+\begin{tabularx}{\linewidth}{@{}llccp{0.33\linewidth}X@{}}
+\toprule
+LED & Colour & GPIO & Phys.\ pin & Config key (under \code{actuators.gpio}) & Behaviour \\
+\midrule
+\csname @@input\endcsname generated/pins.tex 
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Current budget.} With $V_\text{GPIO}=3.3$\,V and forward voltages $V_F\approx2.0$\,V (red) and
+$\approx2.2$\,V (green),
+\begin{equation}
+  I=\frac{V_\text{GPIO}-V_F}{R}\approx\frac{3.3-2.0}{220}=5.9\,\text{mA (red)},\qquad \frac{3.3-2.2}{220}=5.0\,\text{mA (green)},
+\end{equation}
+below the 16\,mA per-pin limit. All five LEDs on at once draw under 30\,mA, well inside the 50\,mA total
+budget usually quoted for the 3.3\,V rail. A real LED strip on \code{led\_pin} goes through an IRLZ44N logic-level MOSFET
+with its own supply (\code{docs/PI\_SETUP.md} \S9b).
+
+\subsection{Where the wiring comes from when the demo runs}
+\label{sec:wiring}
+\textbf{The pins are set in exactly one place: \code{configs/device.yaml}, section \code{actuators.gpio}.} No other
+code holds a pin number. To rewire: edit that file, restart the LED listener, and run
+\code{python report/gen\_pins.py} to update Table~\ref{tab:leds}. The keys are:
+\begin{lstlisting}
+actuators:
+  gpio:                      # BCM numbers, not physical pin numbers
+    led_pin: 18              # shared LED; a room whose room_led_pins entry is null uses it
+    room_led_pins:           # one LED per room light; null = use led_pin
+      kitchen_lights: 17
+      bedroom_lights: 27
+      livingroom_lights: 18
+    status_led_pins:         # null = that LED is not wired (nothing blinks, no error)
+      wake: 22               # green
+      reject: 23             # red
+\end{lstlisting}
+The listener refuses to start if a status pin is also a room pin. \code{marker\_pin} (24) is only for the energy
+logger. \code{servo\_pin}, \code{i2c\_bus} and \code{bme280\_addr} are left over from the first plan and nothing uses
+them.
+
+\begin{table}[H]\centering\footnotesize
+\caption{Who reads the wiring, and when, during a demo run.}
+\label{tab:wiringflow}
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}p{0.33\linewidth}X@{}}
+\toprule
+Step (command) & Code that reads \code{actuators.gpio} & What it does with it \\
+\midrule
+Start of \code{scripts/led\_test.sh} or \code{scripts/live\_demo.sh} & \code{python -m src.actuators.gpio --pins} $\to$ \code{wiring\_table()} in \code{src/actuators/gpio.py} & prints the wiring, so the board can be checked before anything runs \\
+LED listener start (\code{python -m src.actuators.gpio}) & \code{room\_pins()}, \code{GpioActuators.\_\_init\_\_()}, \code{StatusLeds} in \code{src/actuators/gpio.py} & \textbf{claims the pins} (gpiozero \code{PWMLED}). It reads them \emph{once}, at start, so restart a running listener after a rewire \\
+Voice loop (\code{python -m src.runtime.pipeline}) & \code{room\_pins()} in the \code{\_\_main\_\_} block of \code{src/runtime/pipeline.py} & only labels the printed line ``LED confirmed by listener: kitchen=ON (GPIO 17, pin 11)''; never touches GPIO \\
+Wake and reject events & none: sent as MQTT \code{home/indicator} & the listener maps the event to \code{status\_led\_pins} \\
+\code{scripts/marvin\_practice.sh --led} & \code{wake\_led\_pin()} in \code{src/runtime/marvin\_practice.py} & drives the green LED itself (\code{led\_pin} if \code{wake} is null); refuses to start while the listener holds the pins \\
+Laptop \code{--dry\_run} & \code{simulated\_listener()} in \code{src/actuators/mock.py} & same logic with fake LEDs, from \code{configs/device\_laptop.yaml} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\noindent To use another file, run \code{DEVICE\_CFG=configs/my\_board.yaml scripts/led\_test.sh}. Both scripts pass
+it on to the listener and the voice loop with \code{--device\_cfg}. The physical pin numbers printed next to each
+GPIO come from the \code{BCM\_TO\_PHYSICAL} map in \code{src/actuators/gpio.py}, and are for display only.
+
+\noindent\textbf{Checks.} \code{scripts/led\_test.sh --check} switches each room LED on and off, then sends a wake and
+a reject indicator and shows the listener's log. Without \code{--check} it goes on into the live demo.
+\TBD{photo of the wired 5-LED board and the result of \code{led\_test.sh --check} on the Pi (Role A).}
+
+% =====================================================================================================
+\section{Evaluation}
+\label{sec:eval}
+
+\subsection{Accuracy on Fluent Speech Commands (laptop, full test set)}
+Test split, 3793 clips, thresholds picked on validation, one training seed. The mean exit is 1 for layer 2 and 3
+for layer 4.
+
+\begin{table}[H]\centering\small
+\caption{Wrong-action and reject rates on the FSC test set.}
+\label{tab:fsc}
+\begin{tabular}{lccc}
+\toprule
+System & Wrong action & Reject & Mean exit \\
+\midrule
+Naive baseline (fp32 Whisper tiny, no exits) & 1.24\% & -- & -- (all layers) \\
+Full encoder + reject, $\lambda=10$ & 0.90\% & 0.74\% & 3.00 \\
+Early exit + reject, $\lambda=10$ & 0.92\% & 0.66\% & 2.74 \\
+Early exit + reject, $\lambda=5$ & 1.27\% & 1.13\% & 2.58 \\
+Early exit, $\lambda=2$ & 2.14\% & 0.08\% & 1.07 \\
+Early exit, $\lambda=1$ & 2.53\% & 0.03\% & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\noindent\textbf{How deep the model goes.} Exit counts on the 3793 test clips (exit 1 / 2 / 3):
+$\lambda=1$: 3783/8/2; $\lambda=2$: 3562/213/18; $\lambda=5$: 0/1598/2195; $\lambda=10$: 0/981/2812. At $\lambda=1$ almost
+every command stops after layer 2, which skips about half the encoder. At $\lambda=10$, 26\% of commands stop early,
+but that saves only about 6\% of the layers. Exit 1 is never used at $\lambda\ge5$.
+
+\noindent\textbf{Compute-aware threshold selection (finding, not adopted).} The selection rule counts only wrong
+actions and rejects, so it always prefers the strictest thresholds. Adding the training loss's price of 0.2 per
+extra segment to the rule would raise early exits at $\lambda=10$ from 26\% to 44\%, at 1.03\% wrong actions (still
+below naive). We noticed this after seeing test results, so if it is adopted, both rules must be reported.
+
+\noindent\textbf{Validation is harder than test.} The FSC validation split has only 10 speakers. The naive baseline
+gets 94.0\% intent accuracy on validation and 98.8\% on test, so validation and test numbers are not comparable.
+
+\noindent int8 costs 0 to 0.1 points (1.03\% vs.\ 0.92\% wrong at $\lambda=10$). The int8 segments agree with PyTorch
+on the full intent for 99.2--99.8\% of clips per exit, and they take 8.3\,MB against 31.4\,MB in fp32. The gap between
+early exit and the naive baseline is about 12 clips out of 3793 on one seed. We do not claim it is significant.
+\TBD{3 seeds with a paired test (McNemar or bootstrap) and confidence intervals (Role B).}
+
+\subsection{Prior method: QUADS reproduction}
+This is our own implementation of the QUADS mechanism, not the authors' code: schedule \code{dqdqdqq}, about 33
+minutes per run on a Colab T4. The storage column is computed as if the weights were stored as codebook indices;
+these are not measured file sizes.
+
+\begin{table}[H]\centering\small
+\caption{QUADS-style models on the FSC test set.}
+\begin{tabular}{lccc}
+\toprule
+Model & Test intent accuracy & Wrong actions & Storage \\
+\midrule
+QUADS 8-bit & 95.4\% & 4.64\% & 8.0\,MB (codebook) vs.\ 30.9\,MB \\
+QUADS 4-bit & 70.7\% & 29.3\% & 4.2\,MB (still improving at the end) \\
+\bottomrule
+\end{tabular}
+\end{table}
+\noindent Compression alone makes the model smaller, not safer: QUADS 8-bit has no reject and makes 4.6\% wrong
+actions. In our run only the quantise epochs raised accuracy. The phase-0 collapse and the flat distil epochs
+probably come from re-snapping the centroids after each distil epoch, so our version may undersell QUADS. The paper
+does not give the L1 weight. We use 0.1; the authors' repository uses $10^{-6}$.
+
+\subsection{Measured on the Raspberry Pi 4B}
+\label{sec:pi}
+\begin{table}[H]\centering\small
+\caption{Early exit on the 200-clip FSC subset, timed on the Pi (\code{bench\_exits.py}; \code{results/pi4\_exits\_summary.csv}).}
+\label{tab:piexits}
+\begin{tabular}{lcccccc}
+\toprule
+System & $\lambda$ & wrong & reject & exits 1/2/3 & encoder mean (ms) & laptop (ms) \\
+\midrule
+early exit + reject & 10 & 0.0\% & 1.5\% & 0/60/140 & \textbf{147.6} & 19.4 \\
+full encoder + reject & 10 & 0.0\% & 2.0\% & 0/0/200 & 157.6 & 20.8 \\
+naive fp32 & -- & 0.5\% & 0.0\% & 0/0/200 & 191.9 & 13.6 \\
+early exit + reject & 5 & 1.0\% & 0.5\% & 0/99/101 & 150.1 & 19.7 \\
+full encoder + reject & 5 & 1.0\% & 1.0\% & 0/0/200 & 172.4 & 22.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Per model (\code{bench.py}, 100 runs, median of 3 sessions; \code{results/pi4\_summary.csv}).}
+\label{tab:pimodels}
+\begin{tabular}{lcccccc}
+\toprule
+Model & p50 (ms) & p99 (ms) & peak RSS (MB) & GMAC/s & laptop p50 (ms) & Pi/laptop \\
+\midrule
+naive fp32 & 188.7 & 209.2 & 112.6 & 8.82 & 13.36 & 14.1$\times$ \\
+QUADS 8-bit (fp32 graph) & 192.9 & 204.9 & 112.6 & 8.62 & 13.36 & 14.4$\times$ \\
+wake word int8 & 3.4 & 3.5 & 51.7 & -- & 0.24 & 14.6$\times$ \\
+$\lambda$10 seg1 int8 & 78.3 & 86.8 & 61.6 & 11.42 & 10.13 & 7.7$\times$ \\
+$\lambda$10 seg2 int8 & 45.3 & 46.7 & 56.7 & 8.49 & 5.88 & 7.7$\times$ \\
+$\lambda$10 seg3 int8 & 33.4 & 34.2 & 56.7 & 11.51 & 4.23 & 7.9$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Findings.}
+\begin{itemize}
+  \item int8 is only $1.2\times$ faster than fp32 on the Cortex-A72 (157.6 vs.\ 191.9\,ms), which has no int8
+        dot-product instruction. On the x86 laptop the int8 segments were \emph{slower} than fp32, so laptop timings
+        could not have predicted the Pi.
+  \item Early exit saves \textbf{6.3\%} of encoder time at $\lambda=10$ with the same wrong-action and reject rates.
+        Exit 1 never fires on these clips. The expected-latency model (Eq.~\ref{eq:elat}) matches to 0.5\%.
+  \item One command costs about 159\,ms of compute (11.4\,ms features + 147.6\,ms encoder), so
+        $\operatorname{RTF}\approx0.04$ for a 4\,s window. Peak RSS is at most 113\,MB.
+  \item Thermal: in the fanless case, about 28 minutes of continuous load settles at 75--79.8\,$^\circ$C, 0.2\,$^\circ$C
+        below soft throttling. Throttle flags stayed \code{0x0} and the clock stayed at 1.8\,GHz in all 228 samples.
+        A heatsink or fan is needed for longer runs.
+  \item Open question: $\lambda10$ seg3 runs in 33.4\,ms and $\lambda5$ seg3 in 45.1\,ms, although both graphs have the
+        same ops and shapes.
+\end{itemize}
+
+\subsection{Live microphone}
+At full mic gain (+32\,dB) the input clipped and live commands were rejected. At 71\% gain (+22\,dB, mic about
+10\,cm away), 5 of 5 prompted commands were \ACT{} with the right intent (two at exit 2, three at exit 3), and
+``marvin'' scored $p^\text{wake}=1.00$. On this mic most commands reach exit 3, deeper than on FSC. Replaying that take through the live loop showed two tuning issues. First,
+a false wake at $p^\text{wake}=0.60$ on ``turn off the bedroom lights'' led to a wrong \code{bedroom\_lights on}.
+Second, the 1\,s grace after the wake word cut off commands that came after a pause.
+The demo workaround is to say ``marvin, turn on the kitchen lights'' as one phrase.
+
+\subsection{Wake word}
+Speech Commands v2 test: 99.35\% accuracy (int8), 7.2\% false rejects, about 90 false accepts per hour. The last
+number comes from only about 80\,s of held-out noise, so it is a rough upper bound.
+
+\subsection{Pending evaluation}
+\label{sec:tbd}
+Each \TBDm{} in this report is one step of the worklist in Section~\ref{sec:gaps}. To list them all:
+\code{grep -n TBD report/main.tex}.
+
+% =====================================================================================================
+\section{Gaps and remaining analysis: the worklist}
+\label{sec:gaps}
+This is the agenda for the three of us to go through together, in order. Each step says what it needs from earlier
+steps, so the list can be worked top to bottom. ``Done when'' names the file or table that closes the step. Owners
+are suggestions to confirm in the meeting.
+
+\subsection{Decisions to take first (they change what we measure)}
+\begin{enumerate}[label=\textbf{D\arabic*},leftmargin=2.2em]
+  \item \textbf{Final wiring.} Confirm the five pins (Table~\ref{tab:leds}) or change them in
+        \code{configs/device.yaml} (Section~\ref{sec:wiring}). Steps 1--2 and every live test use them.
+  \item \textbf{Which model is ``the system''} in the demo and the paper: $\lambda=10$ (careful, 26\% early exits),
+        $\lambda=2$ (all three exits used, about $2\times$ the wrong actions), or both side by side as the Role B
+        deck suggests.
+  \item \textbf{Compute-aware threshold selection}: adopt it (44\% early exits at 1.03\% wrong) and report both rules,
+        or keep the current rule and report the other as a finding.
+  \item \textbf{Wake rule}: one check $\ge\theta_w$ (now) or two checks in a row. This sets up steps 7 and 8.
+  \item \textbf{Optional work in or out}: entropy-exit ablation, no-distillation ablation, SLURP, a QUADS rerun.
+        Pick only what fits before the deadline.
+  \item \textbf{Dates and paper sections}: \code{TEAM\_TASKS.md} has the presentation on Dec 9 and final deliverables
+        on Dec 9--14. Confirm them, and who writes what (A: device and measurements, B: model, results and
+        ablations, C: dataset and wake word).
+\end{enumerate}
+
+\subsection{Ordered steps}
+\begin{footnotesize}
+\begin{longtable}{@{}r p{0.25\linewidth} p{0.27\linewidth} p{0.06\linewidth} p{0.08\linewidth} p{0.19\linewidth}@{}}
+\caption{Worklist, in the order to do it.}\label{tab:worklist}\\
+\toprule
+\# & Step & Why it matters & Owner & Needs & Done when \\
+\midrule
+\endfirsthead
+\toprule
+\# & Step & Why it matters & Owner & Needs & Done when \\
+\midrule
+\endhead
+\multicolumn{6}{@{}l}{\textbf{Device bring-up}}\\
+1 & Pull this branch on the Pi; run the torch-free tests & The Pi has the old code, without the status LEDs & A & D1 & test count on the Pi \\
+2 & Wire the 5 LEDs; run \code{scripts/led\_test.sh --check} & The demo and steps 11--12 need them & A & 1 & photo + listener log \TBDm{} \\
+3 & \code{pytest.importorskip("torch")} in the 10 test files that import torch & \code{pytest -m device} cannot collect on the Pi, so 2 device tests never ran & A, C & -- & \code{pytest -m device} runs on the Pi \\
+4 & Heatsink or fan & Benchmarks peaked 0.2\,$^\circ$C below throttling & A & -- & thermal log with margin \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Data}}\\
+5 & Record 1--2\,h of room noise on the Pi mic & The 90 FA/h figure rests on 80\,s of noise & A & 1 & real \code{147\_0\_room\_noise.wav} \\
+6 & Write \code{data/record\_own.py}; record own clips (30 ``marvin'' and 10 per phrase, each person) & Only synthetic placeholder audio exists; no own-voice result yet & C (all record) & -- & \code{data/own/}, \code{fsc\_own.csv} \TBDm{} \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Tuning}}\\
+7 & Wake sweep $\theta_w\in[0.1,0.95]$: FRR on own clips vs.\ FA/h on real noise & Chooses $\theta_w$; a false wake inside a command once caused a wrong action & C & 5, 6, D4 & sweep CSV + plot \TBDm{} \\
+8 & Live-loop polish: $\theta_w$, a flag for the 1\,s post-wake grace, cooldown & Commands after a pause get cut off & A & 7 & settings in \code{live\_demo.sh} \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Evaluation}}\\
+9 & Own-voice evaluation (\code{eval\_exits.py --splits own}) & The gap between FSC and our voices and mic is unmeasured; live audio goes deeper & C & 6 & per-speaker and per-phrase table \TBDm{} \\
+10 & Session summariser: turn \code{events.csv} files into a trials table & No script turns live sessions into numbers yet; never count by hand & C & -- & script + test \\
+11 & Manual end-to-end trials: 6 commands + 3 must-refuse phrases, $n$ per person & The only end-to-end correctness result & all & 2, 8, 10 & trials table \TBDm{} \\
+12 & Log end-of-speech and status-receipt times in \code{events.csv}; compute $T_\text{resp}$ & End-to-end latency is unmeasured; only the encoder is timed & A & 10 & $T_\text{resp}$ p50/p90 \TBDm{} \\
+13 & Energy per command (INA226 or USB-C meter, marker pin 24) & Energy is a standard on-device metric; CSVs say ``not measured'' & A & 4 & energy CSVs \TBDm{} \\
+14 & 3 seeds of the exit heads; McNemar or bootstrap vs.\ naive & 0.92\% vs.\ 1.24\% is about 12 clips on one seed & B & D2, D3 & CIs for Table~\ref{tab:fsc} \TBDm{} \\
+15 & Calibration of $d_k^{\ACT}$: reliability diagram and ECE & The tuned 0.99 sits far above the Bayes threshold $1-1/\lambda=0.9$ (Section~\ref{sec:loss}), a sign of miscalibration & B & per-clip outputs & plot + ECE \\
+16 & Pareto plot: wrong actions vs.\ $\E[T_\text{enc}]$ over the threshold grid, both selection rules & Shows the trade-off the design claims & B & 14, D3 & figure for Section~\ref{sec:latmodel} \TBDm{} \\
+17 & Explain $\lambda$10 seg3 33.4\,ms vs.\ $\lambda$5 seg3 45.1\,ms (same ops and shapes) & An unexplained 35\% gap weakens the timing story & A, B & -- & cause found (op dump, XNNPACK delegation) \\
+18 & Final benchmark: \code{run\_suite.sh pi4} on the final commit, then \code{summarize\_pi4} & Report numbers must come from the submitted code & A & 4, 13, 17 & Tables~\ref{tab:piexits}--\ref{tab:pimodels} regenerated \TBDm{} \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Optional (if D5 says so)}}\\
+19 & Entropy-exit baseline at equal mean exit & Shows what the learned decision head adds & B & 14 & table row \\
+20 & No-distillation ablation & Planned, but nothing in \code{results/} & B & -- & table row \\
+21 & QUADS: fix the re-snap after distil epochs; train 4-bit longer & Our version may undersell QUADS & B & -- & updated QUADS table \\
+22 & SLURP second benchmark & Shows the method works beyond FSC & B & -- & table \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Engineering and delivery}}\\
+23 & CI: \code{.github/workflows/tests.yml} (CPU torch, \code{libportaudio2}) & No CI exists; PRs are tested by hand & C & -- & badge in README \\
+24 & systemd services for the listener and the voice loop (\code{docs/systemd/}) & The demo should survive a reboot & A & 8 & services enabled \\
+25 & Docs pass: drop curtain and thermostat leftovers, update test counts and checklists & Old notes still describe the dropped scope & all & -- & README, PI\_SETUP, notes \\
+26 & Demo video: live mic, green and red LEDs, room LED, printed exit & Required deliverable & A & 8, 11 & video \TBDm{} \\
+27 & Paper and slides from this report & Final deliverable & all & all & PDF \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+
+\subsection{Analysis questions the paper should answer}
+\begin{enumerate}[label=\textbf{Q\arabic*},leftmargin=2.2em]
+  \item With seeds added (step 14), is early exit + reject at $\lambda=10$ \emph{significantly} safer than the naive
+        baseline? If not, say so.
+  \item On our own voices and the Pi mic (step 9), does the safety margin hold? When the model is less sure, does the
+        reject rate go up, rather than the wrong-action rate? That is the design goal.
+  \item Is the decision head calibrated (step 15)? If not, the 0.99 threshold may be doing the work that $\lambda$
+        should do.
+  \item Where does the response time go: VAD tail, features, encoder, MQTT, GPIO (step 12)? The encoder takes about
+        150\,ms, but the 300\,ms VAD hangover may be larger.
+  \item Does energy follow time, i.e.\ is $E_\text{cmd}$ roughly proportional to $\E[T_\text{enc}]$ (steps 13 and 18)?
+  \item What is the real false-wake rate per hour in a room, and what does a false wake cost: only a red blink, or a
+        wrong action (step 7)?
+\end{enumerate}
+
+% =====================================================================================================
+\section{Limitations}
+\begin{itemize}
+  \item One training seed. The differences between systems are a few clips out of 3793.
+  \item FSC is read speech from a fixed phrase set. Live speech on a cheap mic is harder, and the gap is still
+        unmeasured.
+  \item The vocabulary is fixed by the FSC labels: ``living room'', ``garage'' or ``fan'' need retraining.
+  \item The early-exit saving on the Pi is modest (6.3\%), because exit 1 never fires at the safe thresholds.
+  \item Energy is not measured yet, and the wake-word false-accept rate rests on about 80\,s of noise.
+\end{itemize}
+
+\section{Conclusion}
+A distilled, segmented, int8 Whisper-tiny encoder with learned three-way exits runs a fully offline light-control
+assistant on a Raspberry Pi 4B in about 159\,ms of compute per command, under 113\,MB of memory and with no
+throttling. The asymmetric cost gives a principled acting threshold ($\pi^\star=1-1/\lambda$). The safety check and
+the FSM make sure only registry-approved commands reach a pin. The green and red status LEDs make every wake and
+every refusal visible to the user. What is left is mainly measurement: own voices, manual end-to-end trials,
+energy and the final benchmark run.
+
+\section*{Reproduce}
+\begin{lstlisting}[language=bash]
+# laptop tests (no GPU, no Pi)
+CUDA_VISIBLE_DEVICES=-1 python -m pytest -m "not device and not gpu"
+# Pi: benchmarks, then the summary tables
+echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor
+bash src/measure/run_suite.sh pi4 configs/device.yaml && python -m src.measure.summarize_pi4
+# Pi: LED wiring check, then the live demo (green = wake, red = reject)
+scripts/led_test.sh --check
+scripts/led_test.sh
+\end{lstlisting}
+
+\section*{AI use}
+AI tools (Claude) helped write code, tests, documentation and this report; see \code{docs/AI\_USE.md}. Every
+number in this report comes from a CSV or a document in the repository.
+
+\end{document}
