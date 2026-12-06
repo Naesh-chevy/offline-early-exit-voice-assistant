@@ -132,3 +132,70 @@ def test_stale_status_is_not_taken_as_the_reply():
     assert client.wait_status(0.05) is None               # old retained state, not the answer
     broker.publish("home/status", '{"kitchen_lights": "on", "bedroom_lights": "off", "livingroom_lights": "off"}')
     assert client.wait_status(0.05)["kitchen_lights"] == "on"
+
+
+STATUS_CFG = {"led_pin": 18, "room_led_pins": {"kitchen_lights": 17, "bedroom_lights": 27, "livingroom_lights": 18},
+              "status_led_pins": {"wake": 22, "reject": 23}}
+
+
+def test_status_leds_blink_green_on_wake_and_red_on_reject():
+    from src.actuators.gpio import GpioActuators, handle_indicator
+    from src.actuators.mock import FakeLED
+    act = GpioActuators(STATUS_CFG, led_factory=FakeLED)
+    green, red = act.status.leds["wake"], act.status.leds["reject"]
+    assert (green.pin, red.pin) == (22, 23)
+    assert handle_indicator(act, '{"event": "wake"}') == "wake: green LED blinks"
+    assert (green.blinks, red.blinks) == (1, 0)
+    assert handle_indicator(act, b'{"event": "reject", "why": "not sure"}') == "reject (not sure): red LED blinks"
+    assert (green.blinks, red.blinks) == (1, 1)
+    assert "unknown indicator" in handle_indicator(act, '{"event": "party"}')
+    assert "bad indicator" in handle_indicator(act, "not json")
+    assert (green.blinks, red.blinks) == (1, 1)
+    assert all(led.value == 0.0 for led in act.leds.values())     # room LEDs untouched
+
+
+def test_refused_message_blinks_red_and_keeps_room_leds():
+    from src.actuators.gpio import GpioActuators, handle_message
+    from src.actuators.mock import FakeLED
+    act = GpioActuators(STATUS_CFG, led_factory=FakeLED)
+    assert handle_message(act, "home/washroom_lights/set", '{"action": "on"}').startswith("rejected")
+    assert act.status.leds["reject"].blinks == 1 and act.status.leds["wake"].blinks == 0
+    assert act.state == {d: "off" for d in act.state}
+
+
+def test_three_room_leds_and_two_status_leds_are_separate():
+    from src.actuators.gpio import GpioActuators
+    from src.actuators.mock import FakeLED
+    act = GpioActuators(STATUS_CFG, led_factory=FakeLED)
+    assert sorted(act.leds) == [17, 18, 27] and sorted(act.status.pins.values()) == [22, 23]
+    with pytest.raises(ValueError, match="also room LED pins"):
+        GpioActuators({**STATUS_CFG, "status_led_pins": {"wake": 17, "reject": 23}}, led_factory=FakeLED)
+
+
+def test_no_status_pins_means_no_blink_and_no_error():
+    from src.actuators.gpio import GpioActuators, handle_indicator
+    from src.actuators.mock import FakeLED
+    act = GpioActuators({"led_pin": 18, "status_led_pins": {"wake": None}}, led_factory=FakeLED)
+    assert act.indicate("wake") is False
+    assert handle_indicator(act, '{"event": "reject"}') == "reject: no red LED wired"
+
+
+def test_client_indicator_message_and_broken_broker():
+    broker = MockBroker()
+    ActuatorClient(broker).indicate("reject", "not sure")
+    assert broker.messages == [("home/indicator", '{"event": "reject", "why": "not sure"}')]
+
+    class Down:
+        def publish(self, topic, payload):
+            raise OSError("broker down")
+    ActuatorClient(Down()).indicate("wake")      # must not raise
+
+
+def test_wiring_table_comes_from_the_config():
+    from src.actuators.gpio import wiring_table
+    lines = wiring_table(STATUS_CFG)
+    assert "kitchen" in lines[0] and "GPIO 17, pin 11" in lines[0]
+    assert "green" in lines[3] and "GPIO 22, pin 15" in lines[3]
+    assert "red" in lines[4] and "GPIO 23, pin 16" in lines[4]
+    rewired = wiring_table({**STATUS_CFG, "status_led_pins": {"wake": 5, "reject": None}})
+    assert "GPIO 5, pin 29" in rewired[3] and "not wired" in rewired[4]

@@ -345,6 +345,28 @@ pi$ python -m pytest -m device -v -k light
 ```
 This proves the GPIO, gpiozero and lgpio setup works before any strip power is involved.
 
+### 9a+. The demo board: three room LEDs and two status LEDs
+
+Each LED goes GPIO → 220 Ω → LED long leg, LED short leg → any GND pin (6, 9, 14, 20, 25, 30, 34, 39).
+**The pins are set only in `configs/device.yaml` → `actuators.gpio` (`room_led_pins`, `status_led_pins`, `led_pin`).**
+The table below is the current setting. If you rewire, edit that file, restart the listener, and check with
+`.venv/bin/python -m src.actuators.gpio --pins` (the demo scripts print the same table at start).
+
+| LED | Meaning | GPIO (BCM) | Physical pin |
+|---|---|---|---|
+| room 1 | kitchen light on/off | 17 | 11 |
+| room 2 | bedroom light on/off | 27 | 13 |
+| room 3 | living room light on/off (also `led_pin`) | 18 | 12 |
+| green | blinks 3× when the wake word "marvin" is heard | 22 | 15 |
+| red | blinks 3× when a command is rejected (policy unsure, not a device we have, or refused by the listener) | 23 | 16 |
+
+```bash
+pi$ scripts/led_test.sh --check     # each room LED on/off, then green and red blink; then drop --check for the live demo
+```
+The LED listener (`python -m src.actuators.gpio`) owns all five pins. The pipeline asks it to blink with a message on
+`home/indicator` (`{"event": "wake"}` or `{"event": "reject", "why": "..."}`), so stop the listener before running
+`scripts/marvin_practice.sh --led` (that script drives the green LED itself).
+
 ### 9b. The real circuit: LED strip through the MOSFET (from TEAM_TASKS A2)
 
 ```
@@ -425,7 +447,8 @@ the slides together and do re-runs.
 - [x] First `python -m src.runtime.pipeline --seg_dir export/lam10` run: runs, no torch error; problems in `results/pi_problems.md`
 - [x] §6 models, labels, 200-clip subset, QUADS model in place
 - [x] §7 mic records (48 kHz-only mics need the `~/.asoundrc` fix in §7)
-- [ ] §9a single LED toggles
+- [x] §9a single LED toggles
+- [ ] §9a+ three room LEDs + green/red status LEDs wired, `scripts/led_test.sh --check` passes
 - [x] A4 device tests: mic and light toggle pass; the two in `test_export.py`/`test_measure.py` can't be collected without torch (see `results/pi_problems.md`)
 - [ ] A5.1 PR: `__main__` for `src/actuators/gpio.py`
 - [ ] A5.4 room noise wav → Role C

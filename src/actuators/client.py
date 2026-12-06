@@ -55,6 +55,14 @@ class ActuatorClient:
         """Room states after the last send, or None if the listener did not answer in time."""
         return self.status if self._status_event.wait(timeout) else None
 
+    def indicate(self, event: str, why: str = "") -> None:
+        """Tell the listener to blink a status LED: 'wake' (green) or 'reject' (red). Never raises: a missing
+        listener or broker must not stop the voice loop."""
+        try:
+            self.transport.publish(f"{self.prefix}/indicator", json.dumps({"event": event, "why": why}))
+        except Exception as e:   # noqa: BLE001  (status LEDs are a nice-to-have, the command path is not affected)
+            print(f"status LED message not sent: {e}", flush=True)
+
     def send(self, cmd: Command) -> tuple[bool, str]:
         """Validate then publish. Returns (sent, reason). Bad commands never reach the broker."""
         err = check(cmd)

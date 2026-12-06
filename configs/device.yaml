@@ -24,8 +24,10 @@ actuators:
       kitchen_lights: 17      # physical pin 11
       bedroom_lights: 27      # physical pin 13
       livingroom_lights: 18   # physical pin 12 (same as led_pin)
+    status_led_pins:  # blink on events (BCM numbers); null = not wired. Must not reuse a room pin.
+      wake: 22                # green, physical pin 15: wake word heard
+      reject: 23              # red, physical pin 16: command rejected (unsure, unknown device or refused)
     servo_pin: 12
-    heater_led_pin: 23
     marker_pin: 24    # goes high during inference, the energy logger watches this
     i2c_bus: 1
     bme280_addr: 0x76

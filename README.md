@@ -38,6 +38,9 @@ built from the model's existing labels (for example `washroom_lights`) is a regi
 5. **Validation.** The predicted command is checked against a device registry before anything is sent.
 6. **Actuators.** The command goes out over MQTT. A listener on the Pi keeps an on/off state per room light, drives
    the LEDs on GPIO (one pin per room, or one shared LED) and reports the room states back on `home/status`.
+7. **Status LEDs.** A green LED blinks when the wake word is heard and a red LED blinks when a command is rejected
+   (exit policy unsure, not a device we have, or refused by the registry). The pipeline sends these events on
+   `home/indicator` and the listener blinks the LEDs. Pins: `status_led_pins` in `configs/device.yaml`.
 
 There is no transcript at any point: the encoder output goes straight to the intent heads.
 
@@ -122,7 +125,9 @@ src/runtime/        on device pipeline and the segmented runtime
 src/actuators/      device registry, MQTT client, GPIO, mock actuators
 src/measure/        latency, memory and energy tools
 src/baselines/      naive fp32 baseline and the QUADS style prior method
-scripts/            live demo and wake word practice launchers for the Pi
+scripts/            live demo, LED test and wake word practice launchers for the Pi
+report/             end-to-end LaTeX report: main.tex / main.pdf, design decisions, maths, open worklist
+                    (build: cd report && pdflatex main.tex && pdflatex main.tex; pin table: python report/gen_pins.py)
 tests/              pytest suite
 results/            CSV logs, one folder per run
 docs/               notes, AI use disclosure, milestone reports
@@ -146,7 +151,12 @@ Tests marked `device` need the real Raspberry Pi, and tests marked `gpu` need a 
 .venv/bin/python -m src.actuators.gpio   # terminal 1: LED listener (mosquitto must be running)
 scripts/marvin_practice.sh               # wake word only: beep on the earphone when "marvin" is accepted
 scripts/live_demo.sh                     # "marvin" (beep), then the command; prints the LED state the listener reports
+scripts/led_test.sh --check              # wiring check of all five LEDs (3 rooms, green wake, red reject)
 ```
+
+LED pins come only from `configs/device.yaml` → `actuators.gpio`; print them with
+`.venv/bin/python -m src.actuators.gpio --pins`. Now: kitchen GPIO 17, bedroom 27, living room 18, green (wake) 22,
+red (reject) 23.
 
 Every run writes `results/<YYYYmmdd_HHMMSS>_live_session/` (or `_marvin_practice/`): `timeline.txt` with every wake
 check and its p(marvin), the command, the LED state, the cooldown and buffer clears; `wake_log.csv`; `events.csv`; and

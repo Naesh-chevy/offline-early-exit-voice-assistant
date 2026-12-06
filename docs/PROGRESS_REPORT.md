@@ -17,7 +17,8 @@ on the Pi. Older status: `docs/milestones.md` (2026-11-03).
 | LED wiring, GPIO listener (A5.1) | ✅ one LED on GPIO 18; listener switches it on MQTT messages and reports the room states back |
 | Wake word beep, practice and demo scripts, session logs | ✅ 2026-12-03, see "Live demo bring-up" |
 | Phone hotspot as second Wi-Fi (NetworkManager profile, lower priority than home Wi-Fi) | ✅ tested 2026-12-03: joined, 0 % ping loss, switched back |
-| One LED per room, systemd (A5.2), energy, demo video | ⏳ next |
+| Green (wake) and red (reject) status LEDs in code, config and tests; `scripts/led_test.sh` checks all five LEDs | ✅ code 2026-12-06; wiring on the Pi still to do |
+| One LED per room wired, systemd (A5.2), energy, demo video | ⏳ next |
 
 ## Setup in short (and why)
 
@@ -184,7 +185,8 @@ Everything else is refused after the model, e.g. washroom lights (no such device
    does not cut the command.
 3. Cooldown and buffer: tune `--cooldown` (1.0 s) and the practice pause (0.5 s) from the session timelines.
 4. Commands: decide whether to add washroom lights or the lamp (registry edit plus one more LED).
-5. One LED per room: wire GPIO 17 and 27 and set `room_led_pins`.
+5. One LED per room: wire GPIO 17 and 27 (set in `room_led_pins`), plus green GPIO 22 and red GPIO 23
+   (`status_led_pins`); check with `scripts/led_test.sh --check`.
 6. Ignore the beep in the command recording, if a louder speaker ever makes it cross the speech threshold.
 
 ## Next steps

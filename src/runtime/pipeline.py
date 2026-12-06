@@ -27,6 +27,11 @@ class Pipeline:
         self.audio = audio_cfg
         self.wake_thresh = wake_thresh
 
+    def indicate(self, event: str, why: str = "") -> None:
+        """Green LED on the wake word, red LED on a rejected command (the listener blinks them)."""
+        if hasattr(self.client, "indicate"):
+            self.client.indicate(event, why)
+
     def wake_prob(self, wave_1s: np.ndarray) -> float:
         return wake_probability(self.wake, wave_1s, self.audio)
 
@@ -81,6 +86,7 @@ class Pipeline:
                 continue
             if beeper:
                 beeper.beep()
+            self.indicate("wake")
             print(f"\n{stamp()}WAKE  p(marvin)={p_wake:.2f}  -> listening for the command ...", flush=True)
             if log:
                 log.event("wake", f"p={p_wake:.3f}", p_wake=round(p_wake, 3))
@@ -93,6 +99,8 @@ class Pipeline:
             wave = np.concatenate(mic.sink) if mic.sink else np.zeros(1, dtype=np.float32)
             mic.sink = None
             info = self.handle_utterance(wave)
+            if not info.get("sent"):   # policy unsure, not a device we have, or blocked by the registry
+                self.indicate("reject", info.get("why", ""))
             print(f"{stamp()}{describe(info, len(wave) / sr)}", flush=True)
             if log:
                 log.event("command", describe(info, len(wave) / sr), **info)
@@ -120,8 +128,7 @@ def wake_probability(wake, wave_1s: np.ndarray, a: dict) -> float:
 
 
 EXIT_NOTE = {1: "after layer 2, layers 3-4 skipped", 2: "after layer 3, layer 4 skipped", 3: "full encoder, no layer skipped"}
-BCM_TO_PHYSICAL = {2: 3, 3: 5, 4: 7, 17: 11, 18: 12, 27: 13, 22: 15, 23: 16, 24: 18, 10: 19, 9: 21, 25: 22, 11: 23,
-                   8: 24, 7: 26, 5: 29, 6: 31, 12: 32, 13: 33, 19: 35, 16: 36, 26: 37, 20: 38, 21: 40}
+from src.actuators.gpio import BCM_TO_PHYSICAL  # noqa: E402  (one pin map, shared with the listener)
 
 
 def describe(info: dict, seconds: float) -> str:

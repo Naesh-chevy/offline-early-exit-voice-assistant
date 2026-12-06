@@ -134,3 +134,41 @@ def test_led_line_names_the_pins():
     pins = {"kitchen_lights": 17, "bedroom_lights": 27, "livingroom_lights": 18}
     assert led_line(st, pins) == ("LED confirmed by listener:  kitchen=ON (GPIO 17, pin 11)  "
                                   "bedroom=off (GPIO 27, pin 13)  livingroom=off (GPIO 18, pin 12)")
+
+
+def _run_one(monkeypatch, enc):
+    import src.runtime.pipeline as P
+    from src.actuators.mock import simulated_listener
+    monkeypatch.setattr(P.time, "sleep", lambda s: None)
+    broker = MockBroker()
+    cfg = {"led_pin": 18, "room_led_pins": {"kitchen_lights": 17, "bedroom_lights": 27, "livingroom_lights": 18},
+           "status_led_pins": {"wake": 22, "reject": 23}}
+    act = simulated_listener(broker, cfg)
+    client = ActuatorClient(broker)
+    client.watch_status()
+    pipe = Pipeline(None, enc, LABELS, client, CFG, CFG["audio"])
+    monkeypatch.setattr(pipe, "wake_prob", lambda w: 0.97)
+    clock = iter(range(0, 1000, 2))
+    monkeypatch.setattr(P.time, "time", lambda: next(clock))
+    pipe.run_live(FakeMic(), max_utts=1, cooldown_s=0)
+    return act, broker
+
+
+def test_wake_blinks_green_and_accepted_command_does_not_blink_red(monkeypatch):
+    act, broker = _run_one(monkeypatch, FakeEncoder(0, 1, 0))           # activate lights kitchen
+    assert act.status.leds["wake"].blinks == 1 and act.status.leds["reject"].blinks == 0
+    assert act.leds[17].value == 1.0
+    topics = [t for t, _ in broker.messages]
+    assert topics.index("home/indicator") < topics.index("home/kitchen_lights/set")   # green before the command
+
+
+def test_unsure_command_blinks_red_and_switches_nothing(monkeypatch):
+    act, broker = _run_one(monkeypatch, FakeEncoder(0, 1, 0, p_act=0.0))  # policy rejects
+    assert act.status.leds["wake"].blinks == 1 and act.status.leds["reject"].blinks == 1
+    assert all(led.value == 0.0 for led in act.leds.values())
+    assert not any(t.endswith("/set") for t, _ in broker.messages)
+
+
+def test_out_of_scope_command_blinks_red(monkeypatch):
+    act, _ = _run_one(monkeypatch, FakeEncoder(2, 0, 1))                 # increase heat: no such device
+    assert act.status.leds["reject"].blinks == 1

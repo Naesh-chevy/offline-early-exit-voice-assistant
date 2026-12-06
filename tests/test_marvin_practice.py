@@ -83,3 +83,10 @@ def test_wake_led_turns_off_by_itself():
     assert w.led.is_on
     time.sleep(0.2)
     assert not w.led.is_on
+
+
+def test_practice_led_is_the_green_wake_led():
+    from src.runtime.marvin_practice import wake_led_pin
+    assert wake_led_pin({"led_pin": 18, "status_led_pins": {"wake": 22, "reject": 23}}) == 22
+    assert wake_led_pin({"led_pin": 18}) == 18
+    assert wake_led_pin({"led_pin": 18, "status_led_pins": {"wake": None}}) == 18

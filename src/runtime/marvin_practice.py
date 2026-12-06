@@ -1,5 +1,6 @@
 """Wake word practice: say "marvin" and hear a beep on the earphone when the wake word model accepts it.
-With --led the LED on gpio_cfg led_pin (GPIO 18, physical pin 12) also lights for --led_s seconds on each detection.
+With --led the green wake LED (status_led_pins.wake, GPIO 22, physical pin 15; led_pin if that is not set) also
+lights for --led_s seconds on each detection.
 
 Only the wake word runs (no encoder, no commands, no LEDs). Prints every detection and every near miss
 (p between --near and the threshold), and logs every check to results/<stamp>_marvin_practice/ like the live demo.
@@ -45,6 +46,12 @@ class WakeLed:
         self.led.off()
 
 
+def wake_led_pin(gpio_cfg: dict) -> int:
+    """The green wake LED if one is configured, else the shared room LED."""
+    pin = (gpio_cfg.get("status_led_pins") or {}).get("wake")
+    return pin if pin is not None else gpio_cfg["led_pin"]
+
+
 def practice(wake, mic, audio: dict, thresh: float, near: float, beeper=None, log=None, pause_s: float = 0.5,
              led=None):
     """Returns (detections, near_misses). Stops at Ctrl+C or when a replayed file ends."""
@@ -88,7 +95,8 @@ def main():
     ap.add_argument("--near", type=float, default=0.2, help="print scores from here up to the threshold")
     ap.add_argument("--pause", type=float, default=0.5, help="seconds after a detection before listening again")
     ap.add_argument("--no_beep", action="store_true")
-    ap.add_argument("--led", action="store_true", help="also light the LED on led_pin (GPIO 18) on each detection")
+    ap.add_argument("--led", action="store_true",
+                    help="also light the green wake LED (status_led_pins.wake, else led_pin) on each detection")
     ap.add_argument("--led_s", type=float, default=1.0, help="seconds the LED stays on")
     ap.add_argument("--replay", default=None, help="play this 16 kHz wav as the mic")
     args = ap.parse_args()
@@ -98,7 +106,7 @@ def main():
     mic = FileMic(dev["mic"], args.replay) if args.replay else MicStream(dev["mic"])
     mic.recording = []
     beeper = None if (args.no_beep or args.replay) else Beeper(sample_rate=dev["mic"]["sample_rate"])
-    led = WakeLed(dev["actuators"]["gpio"]["led_pin"], args.led_s) if args.led else None
+    led = WakeLed(wake_led_pin(dev["actuators"]["gpio"]), args.led_s) if args.led else None
     with mic:
         log = SessionLog(wake_thresh=args.wake_thresh, sample_rate=dev["mic"]["sample_rate"], kind="marvin_practice")
         print(f"session log: {log.dir}/", flush=True)

@@ -23,3 +23,15 @@ results/colab_logs/
 gpu_package/data_files/
 docs/Project_Status_and_Training_Guide.docx
 CLAUDE.md
+
+# private laptop-only notes (Pi password, session scratch, old report builds)
+local/
+# latex build files of the report
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+report/build.out
