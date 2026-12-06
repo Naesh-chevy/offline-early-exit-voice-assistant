@@ -2,6 +2,8 @@
 
 Uses the real FSC label map (as in the v0.1 release) so every intent the model can say is covered.
 """
+import json
+
 import numpy as np
 import pytest
 import yaml
@@ -92,7 +94,10 @@ def test_silence_after_wake_word_in_the_live_loop_sends_nothing(monkeypatch):
     monkeypatch.setattr(pipe, "handle_utterance", lambda w: seen.append(len(w)) or real(w))
     mic = SilentMic()
     pipe.run_live(mic, max_utts=1)
-    assert seen == [1] and enc.ran == [0, 1, 2] and broker.messages == [] and mic.sink is None
+    assert seen == [1] and enc.ran == [0, 1, 2] and mic.sink is None
+    assert not any(t.endswith("/set") for t, _ in broker.messages)               # no command was sent
+    # only the status LED events: green on the wake word, then red for the reject
+    assert [json.loads(m)["event"] for t, m in broker.messages if t == "home/indicator"] == ["wake", "reject"]
 
 
 def test_reject_at_the_first_exit_never_runs_the_later_segments():
