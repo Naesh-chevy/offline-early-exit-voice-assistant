@@ -71,14 +71,20 @@ def test_out_of_scope_intents_give_no_command():
 
 @pytest.mark.device
 def test_light_toggles():
+    """Each room switches its own LED (pins from configs/device.yaml), and the status LEDs blink without error."""
     from src.actuators.gpio import GpioActuators
     cfg = yaml.safe_load(open("configs/device.yaml"))["actuators"]["gpio"]
     act = GpioActuators(cfg)
-    act.apply(Command("kitchen_lights", "on"))
-    assert act.light.value == 1.0
-    time.sleep(0.5)
-    act.apply(Command("kitchen_lights", "off"))
-    assert act.light.value == 0.0
+    for room in act.pin_of:
+        led = act.leds[act.pin_of[room]]
+        act.apply(Command(room, "on"))
+        assert led.value == 1.0
+        time.sleep(0.3)
+        act.apply(Command(room, "off"))
+        assert led.value == 0.0
+    for event in ("wake", "reject"):
+        assert act.indicate(event) == (event in act.status.leds)
+        time.sleep(1.0)
 
 
 class FakeLed:
