@@ -1,6 +1,6 @@
 """Copy a small random subset of a prepared split into one folder + zip it, so it can go on a pi.
 
-usage: python data/make_subset.py --split test --n 200 --out C:/Users/panas/Desktop/fsc_test_200
+usage: python data/make_subset.py --split test --n 200 --out fsc_test_200
 The folder gets wavs/ and manifest.csv (paths relative to the folder). The zip is made next to it.
 """
 import argparse
@@ -29,7 +29,8 @@ if __name__ == "__main__":
         src = Path(r["path"].replace("\\", "/"))     # manifest was written on windows
         shutil.copy(src, out / "wavs" / src.name)
         kept.append({**r, "path": f"wavs/{src.name}"})
-    with open(out / "manifest.csv", "w", newline="") as f:
+    # utf-8 so the pi (linux) can read it, windows writes cp1252 by default
+    with open(out / "manifest.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(kept[0].keys()))
         w.writeheader()
         w.writerows(kept)
