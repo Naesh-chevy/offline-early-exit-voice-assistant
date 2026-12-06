@@ -1,5 +1,7 @@
 # Offline early exit voice assistant
 
+[![tests](https://github.com/Naesh-chevy/offline-early-exit-voice-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/Naesh-chevy/offline-early-exit-voice-assistant/actions/workflows/tests.yml)
+
 A voice assistant for smart home lights that runs fully offline. It listens on a live microphone,
 understands commands like "turn on the kitchen lights", and switches a light on a Raspberry Pi.
 No audio, transcript or command leaves the device. There is no cloud path and no LLM in the pipeline.
