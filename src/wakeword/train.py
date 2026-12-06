@@ -113,16 +113,23 @@ def metrics(probs, labels, thr) -> dict:
             "false_accept_clips": float(pred[~labels].mean())}
 
 
-def false_accepts_per_hour(prob_fn, held_noise: list, cfg: dict) -> float:
-    """Slide a 1 s window (hop 0.25 s) over held out noise, count windows over the threshold."""
+def noise_windows(held_noise: list, cfg: dict, hop_s: float = 0.25) -> tuple:
+    """Cut noise into 1 s windows with a 0.25 s hop (what the live pipeline checks). Returns mels, file id, seconds."""
     a = cfg["audio"]
-    n, hop = int(a["sample_rate"] * a["window_s"]), int(a["sample_rate"] * 0.25)
-    mels, secs = [], 0.0
-    for w in held_noise:
+    n, hop = int(a["sample_rate"] * a["window_s"]), int(a["sample_rate"] * hop_s)
+    mels, file_id, secs = [], [], 0.0
+    for i, w in enumerate(held_noise):
         for s in range(0, len(w) - n, hop):
             mels.append(clip_features(w[s:s + n], a["window_s"], a["n_mels"], a["n_fft"], a["hop"], a["sample_rate"]))
+            file_id.append(i)
         secs += len(w) / a["sample_rate"]
-    hits = int((prob_fn(np.stack(mels)) > cfg["eval"]["threshold"]).sum())
+    return np.stack(mels), np.array(file_id), secs
+
+
+def false_accepts_per_hour(prob_fn, held_noise: list, cfg: dict) -> float:
+    """Slide a 1 s window (hop 0.25 s) over held out noise, count windows over the threshold."""
+    mels, _, secs = noise_windows(held_noise, cfg)
+    hits = int((prob_fn(mels) > cfg["eval"]["threshold"]).sum())
     # windows overlap so one noise burst counts several times, this is an upper bound
     return hits / (secs / 3600)
 
