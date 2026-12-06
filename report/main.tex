@@ -863,13 +863,13 @@ are suggestions to confirm in the meeting.
 \endhead
 \multicolumn{6}{@{}l}{\textbf{Device bring-up}}\\
 1 & Pull this branch on the Pi; run the torch-free tests & The Pi has the old code, without the status LEDs & A & D1 & test count on the Pi \\
-2 & Wire the 5 LEDs; run \code{scripts/led\_test.sh --check} & The demo and steps 11--12 need them & A & 1 & photo + listener log \TBDm{} \\
+2 & Wire the 5 LEDs (\code{docs/guides/wiring\_guide.pdf}); run \code{scripts/led\_test.sh --check} & The demo and steps 11--12 need them & A & 1 & photo + listener log \TBDm{} \\
 3 & \code{pytest.importorskip("torch")} in the 10 test files that import torch & \code{pytest -m device} cannot collect on the Pi, so 2 device tests never ran & A, C & -- & \code{pytest -m device} runs on the Pi \\
 4 & Heatsink or fan & Benchmarks peaked 0.2\,$^\circ$C below throttling & A & -- & thermal log with margin \\
 \midrule
 \multicolumn{6}{@{}l}{\textbf{Data}}\\
 5 & Record 1--2\,h of room noise on the Pi mic & The 90 FA/h figure rests on 80\,s of noise & A & 1 & real \code{147\_0\_room\_noise.wav} \\
-6 & Write \code{data/record\_own.py}; record own clips (30 ``marvin'' and 10 per phrase, each person) & Only synthetic placeholder audio exists; no own-voice result yet & C (all record) & -- & \code{data/own/}, \code{fsc\_own.csv} \TBDm{} \\
+6 & Write \code{data/record\_own.py}; record own clips per \code{docs/guides/recording\_guide.pdf} (221 per person) & Only synthetic placeholder audio exists; no own-voice result yet & C (all record) & -- & \code{data/own/}, \code{fsc\_own.csv} \TBDm{} \\
 \midrule
 \multicolumn{6}{@{}l}{\textbf{Tuning}}\\
 7 & Wake sweep $\theta_w\in[0.1,0.95]$: FRR on own clips vs.\ FA/h on real noise & Chooses $\theta_w$; a false wake inside a command once caused a wrong action & C & 5, 6, D4 & sweep CSV + plot \TBDm{} \\

@@ -1,0 +1,210 @@
+% Wiring guide for the 5-LED demo board (3 room LEDs + green wake + red reject).
+% The pin table and the marked header pins are generated from configs/device.yaml:
+%   python report/gen_pins.py          (from the repo root, after any change to actuators.gpio)
+%   cd docs/guides && pdflatex wiring_guide.tex && pdflatex wiring_guide.tex
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=1.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=1.3em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.2}
+
+\definecolor{ledRoom}{HTML}{E0A100}
+\definecolor{ledGreen}{HTML}{1E9E48}
+\definecolor{ledRed}{HTML}{D62828}
+\definecolor{pcb}{HTML}{2E7D4F}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\REJ}{reject}
+\newcommand{\ohm}{\ensuremath{\Omega}}
+\newcommand{\okbox}[1]{\begin{tcolorbox}[colback=green!4,colframe=pcb,boxrule=0.6pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\small #1\end{tcolorbox}}
+\newcommand{\warnbox}[1]{\begin{tcolorbox}[colback=red!4,colframe=ledRed,boxrule=0.6pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\small #1\end{tcolorbox}}
+
+% header drawing: \usepin{physical}{label}{colour} marks a pin; generated list below
+\newcommand{\usedpins}{}
+\newcommand{\usepin}[3]{\expandafter\def\csname pinlabel#1\endcsname{#2}\expandafter\def\csname pincolour#1\endcsname{#3}}
+\input{../../report/generated/pins_use.tex}
+
+\begin{document}
+
+{\LARGE\bfseries Wiring guide: the 5-LED demo board}\par
+{\small\color{black!65}Offline early-exit voice assistant \textperiodcentered{} Raspberry Pi 4B \textperiodcentered{}
+pins generated from \code{configs/device.yaml} by \code{report/gen\_pins.py}}\par
+{\color{pcb}\rule{\linewidth}{1.2pt}}
+
+\begin{tcolorbox}[colback=yellow!6,colframe=ledRoom,boxrule=0.8pt,arc=2pt,title={\bfseries Where the pins come from (read this first)}]
+\small
+\textbf{The code takes every pin from one place: \code{configs/device.yaml} $\rightarrow$ \code{actuators.gpio}.}
+\begin{itemize}
+  \item \code{room\_led\_pins}: one LED per room light (on/off state). \code{led\_pin}: used by any room set to \code{null}.
+  \item \code{status\_led\_pins.wake} (green) and \code{status\_led\_pins.reject} (red); \code{null} = not wired.
+  \item Numbers are \textbf{BCM GPIO numbers}, not physical pin numbers. The table below gives both.
+\end{itemize}
+\textbf{To rewire:} (1) power off, move the wires; (2) edit those keys; (3) on the Pi:
+\code{.venv/bin/python -m src.actuators.gpio --pins} shows what the code will use; (4) restart the LED listener
+(it reads the pins only once, at start); (5) \code{scripts/led\_test.sh --check}; (6) on the laptop:
+\code{python report/gen\_pins.py} and rebuild this PDF and the report.
+\end{tcolorbox}
+
+\section*{1. The five LEDs (as configured now)}
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}llccp{0.3\linewidth}X@{}}
+\toprule
+LED & Colour & GPIO & Phys.\ pin & Config key (under \code{actuators.gpio}) & Behaviour \\
+\midrule
+\csname @@input\endcsname ../../report/generated/pins.tex
+\bottomrule
+\end{tabularx}
+\end{center}
+Ground: any GND pin (6, 9, 14, 20, 25, 30, 34, 39). One GND wire to a shared ground rail is enough for all five LEDs.
+
+\warnbox{\textbf{The old guide disagrees.} \code{local/physical/wiring/m5\_wiring.pdf} (2026-12-03) puts kitchen on
+GPIO 18 (pin 12), bedroom on GPIO 27 (pin 13) and \textbf{living room on GPIO 22 (pin 15)}. The code now uses
+kitchen GPIO 17, living room GPIO 18, and GPIO 22 for the \textbf{green} LED. If your board was soldered to the old
+guide, either move the jumpers to the table above, or change \code{configs/device.yaml} to match the board (for
+example \code{kitchen\_lights: 18}, \code{livingroom\_lights: 22}, and move the green and red LEDs to two free pins
+such as GPIO 23 / pin 16 and GPIO 25 / pin 22). Never give a status LED the same pin as a room: the listener
+refuses to start.}
+
+\section*{2. Header: which pins are used}
+\begin{center}
+\begin{tikzpicture}[x=0.62cm,y=0.62cm]
+  \fill[pcb!85,rounded corners=6pt] (-2.6,1.6) rectangle (4.6,-20.4);
+  \node[white,font=\bfseries\small] at (1,2.1) {Raspberry Pi 4B GPIO header};
+  \fill[black!80,rounded corners=2pt] (-0.5,0.6) rectangle (2.5,-19.6);
+  % names of all 40 pins (BCM) for orientation
+  \def\names{{"3V3","5V","GPIO2","5V","GPIO3","GND","GPIO4","GPIO14","GND","GPIO15","GPIO17","GPIO18","GPIO27","GND",
+    "GPIO22","GPIO23","3V3","GPIO24","GPIO10","GND","GPIO9","GPIO25","GPIO11","GPIO8","GND","GPIO7","GPIO0","GPIO1",
+    "GPIO5","GND","GPIO6","GPIO12","GPIO13","GND","GPIO19","GPIO16","GPIO26","GPIO20","GND","GPIO21"}}
+  \foreach \n in {1,...,40}{
+    \pgfmathtruncatemacro{\row}{(\n-1)/2}
+    \pgfmathtruncatemacro{\odd}{mod(\n,2)}
+    \pgfmathsetmacro{\x}{\odd==1 ? 0 : 2}
+    \pgfmathsetmacro{\y}{-\row}
+    \pgfmathparse{\names[\n-1]}\edef\nm{\pgfmathresult}
+    \ifcsname pincolour\n\endcsname
+      \edef\fc{\csname pincolour\n\endcsname}
+      \fill[\fc] (\x,\y) circle (0.34);
+      \ifnum\odd=1
+        \draw[\fc,thick] (\x-0.34,\y) -- (-2.9,\y);
+        \node[anchor=east,font=\footnotesize\bfseries,text=\fc!75!black] at (-2.95,\y) {pin \n{} = \csname pinlabel\n\endcsname};
+      \else
+        \draw[\fc,thick] (\x+0.34,\y) -- (4.9,\y);
+        \node[anchor=west,font=\footnotesize\bfseries,text=\fc!75!black] at (4.95,\y) {pin \n{} = \csname pinlabel\n\endcsname};
+      \fi
+    \else
+      \def\fc{black!40}
+      \foreach \g in {6,9,14,20,25,30,34,39}{\ifnum\n=\g \xdef\fc{black}\fi}
+      \ifnum\n=1 \xdef\fc{orange!70!black}\fi \ifnum\n=17 \xdef\fc{orange!70!black}\fi
+      \ifnum\n=2 \xdef\fc{red!70!black}\fi \ifnum\n=4 \xdef\fc{red!70!black}\fi
+      \fill[\fc] (\x,\y) circle (0.3);
+    \fi
+    \node[font=\fontsize{6}{7}\selectfont\bfseries,text=white] at (\x,\y) {\n};
+    \ifcsname pincolour\n\endcsname\else
+      \ifnum\odd=1 \node[anchor=east,font=\scriptsize,text=white!85!black] at (-0.55,\y) {\nm};
+      \else \node[anchor=west,font=\scriptsize,text=white!85!black] at (2.55,\y) {\nm}; \fi
+    \fi}
+  \node[font=\scriptsize,text=white] at (0,1.0) {odd};
+  \node[font=\scriptsize,text=white] at (2,1.0) {even};
+\end{tikzpicture}
+\end{center}
+{\small Black = GND, orange = 3.3\,V, red = 5\,V. Pin 1 is the square pad, nearest the SD card end. Odd pins are on the inner row, even pins on the board
+edge. Run \code{pinout} on the Pi to print the same map. Never connect pins 1, 2, 4 or 17 (3.3\,V / 5\,V) to the board.}
+
+\newpage
+\section*{3. The circuit (the same for every LED)}
+\begin{center}
+\begin{tikzpicture}[font=\small,>={Stealth[length=2.2mm]}]
+  \foreach \i/\lab/\col in {0/kitchen/ledRoom,1/bedroom/ledRoom,2/living room/ledRoom,3/green (wake)/ledGreen,4/red (reject)/ledRed}{
+    \pgfmathsetmacro{\y}{-\i*1.15}
+    \node[anchor=east,font=\footnotesize] at (0,\y) {GPIO for \lab};
+    \draw[thick] (0.1,\y) -- (1.2,\y);
+    \draw[thick,fill=white] (1.2,\y-0.17) rectangle (2.6,\y+0.17);
+    \node[font=\scriptsize] at (1.9,\y) {220\,\ohm};
+    \draw[thick] (2.6,\y) -- (3.6,\y);
+    \draw[thick,fill=\col!70] (3.6,\y-0.25) -- (3.6,\y+0.25) -- (4.1,\y) -- cycle;
+    \draw[thick] (4.1,\y-0.25) -- (4.1,\y+0.25);
+    \draw[->,\col!80!black] (3.75,\y+0.3) -- (4.0,\y+0.55);
+    \node[font=\scriptsize] at (3.6,\y+0.45) {$+$};
+    \draw[thick] (4.1,\y) -- (5.4,\y);
+    \fill (5.4,\y) circle (0.06);
+  }
+  \draw[very thick] (5.4,0) -- (5.4,-4.6) -- (5.4,-5.1);
+  \node[anchor=north,font=\footnotesize] at (5.4,-5.1) {GND (one wire to pin 6, 9, 14 or 20)};
+  \draw[thick] (5.1,-5.1)--(5.7,-5.1) (5.2,-5.2)--(5.6,-5.2);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item \textbf{Order:} GPIO $\rightarrow$ 220\,\ohm{} $\rightarrow$ LED long leg ($+$, anode); LED short leg ($-$, flat rim)
+        $\rightarrow$ GND. The resistor may also sit on the GND side; it only has to be in series.
+  \item \textbf{Current:} $I=(3.3\,\text{V}-V_F)/220\,\Omega\approx 5.9$\,mA (red, $V_F\approx2.0$\,V) and $\approx5.0$\,mA
+        (green, $V_F\approx2.2$\,V). That is under the 16\,mA per pin limit, and under 30\,mA with all five lit. No extra power supply is needed.
+  \item \textbf{Colours:} room LEDs any colour (yellow or white-ish if you have them, so they look like ``lights''); the
+        status LEDs must be clearly \textbf{green} and \textbf{red}. Blue or white LEDs ($V_F\approx3$\,V) are dim at 3.3\,V.
+  \item \textbf{An LED strip} on a room pin needs the IRLZ44N MOSFET circuit and its own supply
+        (\code{docs/PI\_SETUP.md} \S9b). Never power a strip from the Pi.
+\end{itemize}
+
+\section*{4. What each LED does in the demo}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Event & LEDs \\
+\midrule
+Pi boots & all off (the pins are inputs with pull-downs until the listener starts) \\
+LED listener starts & all off; the listener now owns all five pins \\
+You say ``marvin'' & \textbf{green blinks 3$\times$} (0.15\,s on, 0.15\,s off) and the earphone beeps \\
+``turn on the kitchen lights'' understood & the kitchen LED turns \textbf{on} and stays on; the terminal prints ``LED confirmed by listener'' \\
+``turn off the kitchen lights'' & the kitchen LED turns \textbf{off}; the other rooms keep their state \\
+Not sure / not a device we have (washroom, heat, music) & \textbf{red blinks 3$\times$}; no room LED changes \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{5. Build and check, in order}
+\begin{enumerate}
+  \item \textbf{Power off} the Pi (\code{sudo poweroff}, wait for the green ACT LED to stop, unplug USB-C) before
+        touching the header.
+  \item Build the five branches of Section~3 on the breadboard or the soldered board. Use one shared GND rail.
+  \item Jumpers to the pins in Section~1 (count twice; physical $\neq$ GPIO number). One jumper from the GND rail to a GND pin.
+  \item Power on. All five LEDs must stay \textbf{off} while it boots.
+  \item Raw pin test, one LED at a time (BCM numbers):\\
+        \code{pinctrl set 17 op dh} (on) \quad \code{pinctrl set 17 op dl} (off) \quad then 27, 18, 22, 23.\\
+        Then \code{pinctrl set <n> ip} for each, so the listener can claim the pins.
+  \item Code check, on the Pi in the repo folder:\\
+        \code{.venv/bin/python -m src.actuators.gpio --pins} \quad (prints what the code will use)\\
+        \code{scripts/led\_test.sh --check} \quad (each room on/off, then green and red blink, then the listener's log)
+  \item Live demo: \code{scripts/led\_test.sh} (without \code{--check}) or \code{scripts/live\_demo.sh}.
+\end{enumerate}
+
+\okbox{\textbf{Done when} \code{led\_test.sh --check} lights each room LED in turn, green and red each blink three
+times, and the listener log shows \code{wake: green LED blinks} and \code{reject (wiring check): red LED blinks}.
+Take a photo of the board for the paper (worklist step 2).}
+
+\section*{6. Troubleshooting}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{0.32\linewidth}X@{}}
+\toprule
+Symptom & Fix \\
+\midrule
+LED never lights & Wrong physical pin (check the table and \code{pinout}); LED reversed; no GND wire. \\
+LED always on & Jumper on a 3.3\,V pin (1 or 17) instead of a GPIO pin. \\
+Listener: \code{GPIO busy} / pin in use & Another listener or \code{marvin\_practice} still runs: \code{pkill -f src.actuators.gpio}, or reboot. \\
+Listener: ``status LED pins \ldots{} are also room LED pins'' & A status pin equals a room pin in \code{configs/device.yaml}. Give it its own pin. \\
+Green/red never blink, rooms work & \code{status\_led\_pins} is \code{null}, or the listener was started before the config change: restart it. \\
+Wrong LED lights for a room & Board and config disagree: run \code{--pins} and compare with the board; fix one of them. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}

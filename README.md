@@ -132,7 +132,8 @@ report/             end-to-end LaTeX report: main.tex / main.pdf, design decisio
                     (build: cd report && pdflatex main.tex && pdflatex main.tex; pin table: python report/gen_pins.py)
 tests/              pytest suite
 results/            CSV logs, one folder per run
-docs/               notes, AI use disclosure, milestone reports
+docs/               notes, AI use disclosure, milestone reports;
+                    docs/guides/: wiring_guide.pdf (5-LED board) and recording_guide.pdf (own voice data)
 gpu_package/        Colab notebook and instructions for training on a GPU
 ```
 

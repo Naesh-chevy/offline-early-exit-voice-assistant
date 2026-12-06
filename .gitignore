@@ -35,3 +35,7 @@ report/*.fls
 report/*.fdb_latexmk
 report/*.synctex.gz
 report/build.out
+docs/guides/*.aux
+docs/guides/*.log
+docs/guides/*.out
+docs/guides/build.out
