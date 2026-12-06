@@ -2,7 +2,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from src.baselines.naive import evaluate
-from src.baselines.quads import KMeansQuantizer, kmeans_1d, quant_phase, recenter, run_mct
+from src.baselines.quads import KMeansQuantizer, distill_phase, kmeans_1d, quant_phase, recenter, run_mct
 from src.encoder.data import FakeSLUData
 from tests.test_baseline import N_FRAMES, N_MELS, tiny_model
 
@@ -64,8 +64,37 @@ def test_mct_runs_the_schedule_and_learns_something():
     cfg = {"schedule": "dddqdqq", "l1_weight": 0.1, "enc_lr": 3e-3, "head_lr": 3e-3, "quant_lr": 0.01}
     q, log = run_mct(model, teacher, proj, dl, DataLoader(data, 64), 4, cfg, "cpu", evaluate)
     assert [r["kind"] for r in log] == list("dddqdqq")
-    # chance for the 24 class intent is 0.04. accuracy dips after a distill epoch (re-snap) and the quant epochs bring it back
+    # chance for the 24 class intent is 0.04
     assert log[-1]["val_intent"] > 0.25
     for n, p in model.named_parameters():
         if n in q.books:
             assert n_unique(p) <= 16, n
+
+
+def test_their_settings_run_and_end_on_the_codebook():
+    # their quant lr: cosine with period 3 stepped every batch. schedule ending in d still has to end snapped
+    torch.manual_seed(0)
+    model, teacher = tiny_model(1), tiny_model(2)
+    proj = torch.nn.Linear(32, 32)
+    data = FakeSLUData(n=128, n_mels=N_MELS, n_frames=N_FRAMES)
+    dl = DataLoader(data, 32, shuffle=True)
+    cfg = {"schedule": "qdd", "l1_weight": 1e-6, "enc_lr": 3e-3, "head_lr": 3e-3, "quant_lr": 0.01, "quant_tmax": 3}
+    q, log = run_mct(model, teacher, proj, dl, DataLoader(data, 64), 3, cfg, "cpu", evaluate)
+    assert [r["kind"] for r in log] == list("qdd")
+    for n, p in model.named_parameters():
+        if n in q.books:
+            assert n_unique(p) <= 8, n
+            assert torch.isfinite(p).all()
+
+
+def test_distill_epoch_does_not_snap():
+    # like their code, a distill epoch leaves the weights off the codebook until the next quant step
+    torch.manual_seed(0)
+    model, teacher = tiny_model(1), tiny_model(2)
+    proj = torch.nn.Linear(32, 32)
+    data = FakeSLUData(n=64, n_mels=N_MELS, n_frames=N_FRAMES)
+    dl = DataLoader(data, 32, shuffle=True)
+    q = KMeansQuantizer(model, bits=2)
+    opt = torch.optim.Adam(list(model.parameters()) + list(proj.parameters()), lr=1e-2)
+    distill_phase(model, teacher, proj, dl, opt, 1e-6, "cpu")
+    assert any(n_unique(p) > 4 for n, p in model.named_parameters() if n in q.books)

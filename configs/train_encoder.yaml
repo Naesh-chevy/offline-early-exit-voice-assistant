@@ -54,12 +54,16 @@ policy:
   act_thresh: [0.99, 0.99, 0.99]
   reject_thresh: [0.9, 0.9, 1.0]
 
-quads:                # prior method reproduction (src/baselines/quads.py)
-  schedule: dqdqdqq   # d = distill epoch, q = k-means quantization epoch, ends with quantization only
-  l1_weight: 0.1      # paper does not give alpha, their repo uses 1e-6 (almost no distillation), this one is ours
+quads:                # prior method reproduction (src/baselines/quads.py), settings from their train.py
+  # d = distill epoch, q = k-means quantization epoch. theirs: distill 1-3 and 7-12, quantize 4-6 and 13-20
+  # (16-20 are in neither list in their code, so they fall to the quantize branch)
+  # our first run (results/20261124_*_quads) used dqdqdqq, l1_weight 0.1 and no quant_tmax
+  schedule: dddqqqddddddqqqqqqqq
+  l1_weight: 0.000001 # their alpha, so the teacher barely matters
   enc_lr: 0.00001     # same as their repo
   head_lr: 0.001      # same as their repo
-  quant_lr: 0.01      # sgd with momentum and cosine decay, same as their repo
+  quant_lr: 0.01      # sgd with momentum, same as their repo
+  quant_tmax: 3       # their cosine period, stepped every batch. null = one cosine per epoch
 
 train:
   epochs: 20

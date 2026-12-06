@@ -8,8 +8,12 @@ we read it to see what the training loop does. What is the same as QUADS:
   - distillation phase: L1 between teacher and student encoder output + cross entropy on the labels
   - quantization phase: k-means codebook per weight matrix (2^bits centroids). after every optimizer step the
     centroids are moved to the mean of their cluster and the weights are snapped to the centroids
-What is different (our setup, on purpose): whisper tiny student, our FSC finetuned whisper base teacher, 4 s input,
-three heads (action, object, location) like the naive baseline. The paper does not give alpha, so alpha is a config value.
+The training settings follow their released train.py (github.com/BASHLab/QUADS): 20 epochs, distill at epochs 1-3
+and 7-12, quantize at 4-6 and 13-20, alpha 1e-6, Adam 1e-5 / 1e-3, SGD 0.01 with a cosine of period 3 stepped every
+batch, 8 bits, no snap right after a distill epoch (the first quantize step does it). All of it is in the config.
+What is different (our setup, on purpose): whisper tiny student, our FSC finetuned whisper base teacher (theirs is a
+frozen whisper large), 4 s input instead of 30 s, three heads (action, object, location) like the naive baseline
+instead of one 31 class head, and a learned linear projection for the L1 term instead of their max pool trick.
 
 Weights stay fp32 in memory (as in QUADS), so the saving is storage only. Compute is the same as the FP32 student.
 Train: python -m src.baselines.quads --bits 8 4
@@ -94,10 +98,12 @@ def distill_phase(student, teacher, proj, loader, opt, l1_weight, device) -> flo
     return sum(losses) / len(losses)
 
 
-def quant_phase(student, quantizer, loader, lr, device) -> float:
+def quant_phase(student, quantizer, loader, lr, device, t_max=None) -> float:
     """One epoch of CE only, snapping the weights to the codebooks after every step."""
     opt = torch.optim.SGD(student.parameters(), lr=lr, momentum=0.9)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, len(loader))
+    # their code: CosineAnnealingLR(opt, 3) stepped every batch, so the lr swings 0.01 -> 0 -> 0.01 every 6 steps.
+    # looks unintended but that is what they ran. t_max None = one smooth cosine over the epoch (our first runs)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, t_max or len(loader))
     student.train()
     losses = []
     for x, y in loader:
@@ -122,15 +128,17 @@ def run_mct(student, teacher, proj, loader, valid_loader, bits, q_cfg, device, e
     log = []
     for i, ph in enumerate(q_cfg["schedule"]):
         if ph == "d":
+            # weights drift off the codebook here. like their code we do not snap now, the first quantize step
+            # moves each centroid to its cluster mean and snaps. so val after a distill epoch is off the codebook
             loss = distill_phase(student, teacher, proj, loader, opt, q_cfg["l1_weight"], device)
-            # distill moved the weights off the codebook. move each centroid to its cluster mean and snap again
-            # (snapping to the old centroids would throw the whole epoch away, an earlier version of this did that)
-            quantizer.apply(student, update_centroids=True)
         else:
-            loss = quant_phase(student, quantizer, loader, q_cfg["quant_lr"], device)
+            loss = quant_phase(student, quantizer, loader, q_cfg["quant_lr"], device, q_cfg.get("quant_tmax"))
         m = evaluate(student, valid_loader, device)
-        print(f"{bits}-bit phase {i} ({'distill' if ph == 'd' else 'quant'}) loss {loss:.3f} val {m}")
+        kind = "distill, off codebook" if ph == "d" else "quant"
+        print(f"{bits}-bit phase {i} ({kind}) loss {loss:.3f} val {m}")
         log.append({"bits": bits, "phase": i, "kind": ph, "loss": loss, "val_intent": m["intent"]})
+    if q_cfg["schedule"].endswith("d"):   # never hand back a model that is off its codebook
+        quantizer.apply(student, update_centroids=True)
     return quantizer, log
 
 
@@ -181,7 +189,8 @@ if __name__ == "__main__":
         rows.append({"bits": bits, "val_intent": v["intent"], "test_intent": t["intent"], "test_action": t["action"],
                      "test_object": t["object"], "test_location": t["location"],
                      "model_mb_codebook": quantizer.size_mb(student), "model_mb_fp32": fp32_mb,
-                     "schedule": q_cfg["schedule"], "l1_weight": q_cfg["l1_weight"]})
+                     "schedule": q_cfg["schedule"], "l1_weight": q_cfg["l1_weight"],
+                     "quant_tmax": q_cfg.get("quant_tmax")})
         print(rows[-1])
         torch.save(student.state_dict(), f"checkpoints/quads_{bits}bit.pt")
         # decoded weights are plain fp32 numbers, so this is the same graph as the naive baseline on the device
