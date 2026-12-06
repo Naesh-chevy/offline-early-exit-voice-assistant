@@ -155,6 +155,74 @@ edge. Run \code{pinout} on the Pi to print the same map. Never connect pins 1, 2
         (\code{docs/PI\_SETUP.md} \S9b). Never power a strip from the Pi.
 \end{itemize}
 
+\section*{3b. Breadboard layout (one strip, 220\,\ohm)}
+One strip of the board (rows a--j, columns 1--60) holds everything. Each LED gets a 5-column group in rows a--c;
+rows f--j stay free for a tape label. The room LEDs sit on the left, a wide gap, then the two status LEDs.
+\begin{center}
+\begin{tikzpicture}[x=0.285cm,y=0.285cm,font=\scriptsize]
+  % board
+  \fill[black!4,rounded corners=2pt] (0,-3.2) rectangle (61,11.2);
+  % - rail (below row a) and + rail (unused)
+  \draw[NavyBlue,thick] (0.6,-2.4) -- (60.4,-2.4); \node[anchor=east,NavyBlue] at (0.4,-2.4) {$-$};
+  \foreach \c in {1,...,60}{\fill[black!35] (\c,-1.6) circle (0.12);}
+  % rows a-e (y 0..4) and f-j (y 6..10)
+  \foreach \r/\y in {a/0,b/1,c/2,d/3,e/4,f/6,g/7,h/8,i/9,j/10}{
+    \node[anchor=east,black!60] at (0.4,\y) {\r};
+    \foreach \c in {1,...,60}{\fill[black!22] (\c,\y) circle (0.12);}
+  }
+  \fill[black!10] (0.6,4.7) rectangle (60.4,5.3);   % centre channel
+  \foreach \c in {1,5,10,...,60}{\node[black!60] at (\c,11.9) {\c};}
+  % one group per LED: start column, colour, label, Pi pin
+  \foreach \c/\col/\lab/\pin in {5/ledRoom/KITCHEN/11, 15/ledRoom/BEDROOM/13, 25/ledRoom/LIVING/12,
+                                  40/ledGreen/WAKE/15, 50/ledRed/REJECTED/16}{
+    % jumper from the Pi to (c, a)
+    \draw[very thick,\col!80!black] (\c,0) -- (\c,-3.9);
+    \node[anchor=north,font=\scriptsize\bfseries] at (\c,-3.9) {pin \pin};
+    \fill[\col!80!black] (\c,0) circle (0.22);
+    % resistor (c, b) -- (c+3, b)
+    \draw[thick] (\c,1) -- (\c+0.6,1); \draw[thick] (\c+2.4,1) -- (\c+3,1);
+    \draw[thick,fill=Tan!60] (\c+0.6,0.65) rectangle (\c+2.4,1.35);
+    \fill (\c,1) circle (0.18); \fill (\c+3,1) circle (0.18);
+    % LED: + at (c+3, c), - at (c+4, c)
+    \fill[\col] (\c+3.5,2.55) circle (0.55);
+    \draw[thick] (\c+3,2) -- (\c+3.2,2.3); \draw[thick] (\c+4,2) -- (\c+3.8,2.3);
+    \fill (\c+3,2) circle (0.18); \fill (\c+4,2) circle (0.18);
+    \node[font=\tiny] at (\c+2.4,2.6) {$+$};
+    % GND jumper (c+4, a) -> - rail
+    \draw[very thick,black] (\c+4,0) -- (\c+4,-2.4);
+    \fill (\c+4,0) circle (0.18); \fill (\c+4,-2.4) circle (0.18);
+    % label space in f-j
+    \draw[\col!80!black,rounded corners=1pt,fill=white] (\c-0.5,6.5) rectangle (\c+4.5,9.5);
+    \node[font=\tiny\bfseries,\col!70!black] at (\c+2,8) {\lab};
+  }
+  % GND wire from Pi pin 14 to the - rail at column 2
+  \draw[very thick,black] (2,-2.4) -- (2,-5.6); \fill (2,-2.4) circle (0.22);
+  \node[anchor=north west,font=\scriptsize\bfseries,xshift=-2pt] at (2,-5.6) {pin 14 (GND)};
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l c c c c c X@{}}
+\toprule
+Group & cols & Pi wire (row a) & 220\,\ohm{} (row b) & LED $+$ / $-$ (row c) & GND jumper (row a) & Pi pin \\
+\midrule
+Kitchen & 5--9 & 5 & 5 $\rightarrow$ 8 & 8 / 9 & 9 $\rightarrow$ $-$ rail & 11 (GPIO 17) \\
+Bedroom & 15--19 & 15 & 15 $\rightarrow$ 18 & 18 / 19 & 19 $\rightarrow$ $-$ rail & 13 (GPIO 27) \\
+Living room & 25--29 & 25 & 25 $\rightarrow$ 28 & 28 / 29 & 29 $\rightarrow$ $-$ rail & 12 (GPIO 18) \\
+Wake (green) & 40--44 & 40 & 40 $\rightarrow$ 43 & 43 / 44 & 44 $\rightarrow$ $-$ rail & 15 (GPIO 22) \\
+Reject (red) & 50--54 & 50 & 50 $\rightarrow$ 53 & 53 / 54 & 54 $\rightarrow$ $-$ rail & 16 (GPIO 23) \\
+GND & -- & \multicolumn{4}{l}{one wire from the $-$ rail (column 2) to Pi pin 14} & 14 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{itemize}
+  \item In one column, rows a--e are connected. That is what ties Pi wire, resistor, LED and GND jumper together.
+  \item \textbf{Long rails are often split in the middle} (a gap in the blue line). Beep the $-$ rail from column 1 to
+        55 with a meter, or bridge the split with a short jumper.
+  \item Pins 11--16 sit together on the header: 11, 13, 15 on the inner row, 12, 14, 16 on the outer row opposite them.
+  \item \textbf{The board positions never change.} If \code{device.yaml} gets new pins, only the female ends on the
+        header move; \code{--pins} prints where they go.
+\end{itemize}
+
 \section*{4. What each LED does in the demo}
 \begin{center}\small
 \begin{tabularx}{\linewidth}{@{}lX@{}}
@@ -175,7 +243,7 @@ Not sure / not a device we have (washroom, heat, music) & \textbf{red blinks 3$\
 \begin{enumerate}
   \item \textbf{Power off} the Pi (\code{sudo poweroff}, wait for the green ACT LED to stop, unplug USB-C) before
         touching the header.
-  \item Build the five branches of Section~3 on the breadboard or the soldered board. Use one shared GND rail.
+  \item Build the five branches on the breadboard as in Section~3b (or on the soldered board). One shared GND rail.
   \item Jumpers to the pins in Section~1 (count twice; physical $\neq$ GPIO number). One jumper from the GND rail to a GND pin.
   \item Power on. All five LEDs must stay \textbf{off} while it boots.
   \item Raw pin test, one LED at a time (BCM numbers):\\

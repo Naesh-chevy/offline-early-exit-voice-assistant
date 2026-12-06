@@ -869,14 +869,14 @@ are suggestions to confirm in the meeting.
 \midrule
 \multicolumn{6}{@{}l}{\textbf{Data}}\\
 5 & Record 1--2\,h of room noise on the Pi mic & The 90 FA/h figure rests on 80\,s of noise & A & 1 & real \code{147\_0\_room\_noise.wav} \\
-6 & Write \code{data/record\_own.py}; record own clips per \code{docs/guides/recording\_guide.pdf} (221 per person) & Only synthetic placeholder audio exists; no own-voice result yet & C (all record) & -- & \code{data/own/}, \code{fsc\_own.csv} \TBDm{} \\
+6 & Record own clips with \code{data/record\_own.py} (sets A, C) and by hand (B, D, E) per \code{docs/guides/recording\_guide.pdf} (221 per person) & Only synthetic placeholder audio exists; no own-voice result yet & C (all record) & -- & \code{data/own/}, \code{fsc\_own.csv} \TBDm{} \\
 \midrule
 \multicolumn{6}{@{}l}{\textbf{Tuning}}\\
-7 & Wake sweep $\theta_w\in[0.1,0.95]$: FRR on own clips vs.\ FA/h on real noise & Chooses $\theta_w$; a false wake inside a command once caused a wrong action & C & 5, 6, D4 & sweep CSV + plot \TBDm{} \\
+7 & Wake sweep $\theta_w\in[0.1,0.95]$ (\code{src/wakeword/sweep.py}, PR~\#8): FRR on own clips vs.\ FA/h on real noise & Chooses $\theta_w$; a false wake inside a command once caused a wrong action & C & 5, 6, D4 & sweep CSV + plot \TBDm{} \\
 8 & Live-loop polish: $\theta_w$, a flag for the 1\,s post-wake grace, cooldown & Commands after a pause get cut off & A & 7 & settings in \code{live\_demo.sh} \\
 \midrule
 \multicolumn{6}{@{}l}{\textbf{Evaluation}}\\
-9 & Own-voice evaluation (\code{eval\_exits.py --splits own}) & The gap between FSC and our voices and mic is unmeasured; live audio goes deeper & C & 6 & per-speaker and per-phrase table \TBDm{} \\
+9 & Own-voice evaluation (\code{eval\_exits.py --splits own}, PR~\#10) & The gap between FSC and our voices and mic is unmeasured; live audio goes deeper & C & 6 & per-speaker and per-phrase table \TBDm{} \\
 10 & Session summariser: turn \code{events.csv} files into a trials table & No script turns live sessions into numbers yet; never count by hand & C & -- & script + test \\
 11 & Manual end-to-end trials: 6 commands + 3 must-refuse phrases, $n$ per person & The only end-to-end correctness result & all & 2, 8, 10 & trials table \TBDm{} \\
 12 & Log end-of-speech and status-receipt times in \code{events.csv}; compute $T_\text{resp}$ & End-to-end latency is unmeasured; only the encoder is timed & A & 10 & $T_\text{resp}$ p50/p90 \TBDm{} \\
@@ -894,7 +894,7 @@ are suggestions to confirm in the meeting.
 22 & SLURP second benchmark & Shows the method works beyond FSC & B & -- & table \\
 \midrule
 \multicolumn{6}{@{}l}{\textbf{Engineering and delivery}}\\
-23 & CI: \code{.github/workflows/tests.yml} (CPU torch, \code{libportaudio2}) & No CI exists; PRs are tested by hand & C & -- & badge in README \\
+23 & CI: \code{.github/workflows/tests.yml} & \textbf{Done} (PR~\#7) & C & -- & badge in README \\
 24 & systemd services for the listener and the voice loop (\code{docs/systemd/}) & The demo should survive a reboot & A & 8 & services enabled \\
 25 & Docs pass: drop curtain and thermostat leftovers, update test counts and checklists & Old notes still describe the dropped scope & all & -- & README, PI\_SETUP, notes \\
 26 & Demo video: live mic, green and red LEDs, room LED, printed exit & Required deliverable & A & 8, 11 & video \TBDm{} \\

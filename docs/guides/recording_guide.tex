@@ -1,16 +1,18 @@
-% Recording guide: what each team member records, how many, which lines, and how to name and label them.
+% Recording guide: what each team member records, how many, which lines, and where it goes.
 % build: cd docs/guides && pdflatex recording_guide.tex && pdflatex recording_guide.tex
-% Phrases and labels match data/make_placeholder_audio.py (PHRASES, NEG_WORDS, DISTRACT) and the FSC label names.
+% Sets A and C follow data/record_own.py (phrases, labels, folders, fsc_own.csv columns). Sets B, D, E, F are
+% recorded by hand into the folders that src/wakeword/sweep.py (--own_neg, --noise_wav) and --replay read.
 \documentclass[10pt]{article}
 \usepackage[letterpaper,margin=1.6cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[scaled]{helvet}
 \renewcommand{\familydefault}{\sfdefault}
 \usepackage[dvipsnames,table]{xcolor}
-\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{booktabs,tabularx,array}
 \usepackage{enumitem}
 \usepackage{tcolorbox}
 \usepackage{amssymb}
+\usepackage{pgffor}
 \usepackage[hidelinks]{hyperref}
 \setlist{nosep,leftmargin=1.3em}
 \setlength{\parindent}{0pt}
@@ -20,215 +22,184 @@
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\cb}{$\square$}
 \newcommand{\boxes}[1]{\foreach\i in {1,...,#1}{$\square$\,}}
-\usepackage{pgffor}
-\newcommand{\warnbox}[1]{\begin{tcolorbox}[colback=red!4,colframe=BrickRed,boxrule=0.6pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\small #1\end{tcolorbox}}
 \newcommand{\okbox}[1]{\begin{tcolorbox}[colback=green!4,colframe=pcb,boxrule=0.6pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\small #1\end{tcolorbox}}
+\newcommand{\infobox}[1]{\begin{tcolorbox}[colback=blue!3,colframe=NavyBlue!60,boxrule=0.6pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\small #1\end{tcolorbox}}
 
 \begin{document}
 
 {\LARGE\bfseries Recording guide: our own voice data}\par
 {\small\color{black!65}Offline early-exit voice assistant \textperiodcentered{} for all three of us\\
-worklist steps 5--7 and 9 in \code{report/main.pdf} \textperiodcentered{} labels follow \code{data/make\_placeholder\_audio.py}}\par
+tools: \code{data/record\_own.py}, \code{src/wakeword/sweep.py}, \code{eval\_exits.py --splits own}\\
+worklist steps 5--11 in \code{report/main.pdf}}\par
 {\color{pcb}\rule{\linewidth}{1.2pt}}
 
 \section*{Why we record, and what it feeds}
-Right now every result comes from FSC (read speech) or from synthetic placeholder audio (\code{147\_0\_}), which
-must not be reported. Our own recordings answer three questions in the paper:
+So far every result comes from FSC (read speech) or from synthetic placeholder audio (\code{147\_0\_}), which must
+not be reported. Our recordings answer three questions for the paper:
 \begin{enumerate}
-  \item How often does the wake word miss a real ``marvin'' (false rejects), and how often does it fire on other
-        words or room noise (false accepts per hour)? This sets the wake threshold.
-  \item How accurate are the commands on our voices and our mic, compared with FSC? Do unsure commands get
-        \emph{rejected} rather than \emph{wrongly acted on}?
-  \item Does the whole demo work end to end: ``marvin, \ldots'' $\rightarrow$ the right LED, or the red LED for refused phrases?
+  \item \textbf{Wake word:} how often does it miss a real ``marvin'' (false rejects), and how often does it fire on
+        sound-alikes, normal talk or room noise (false accepts per hour)? This picks the wake threshold.
+  \item \textbf{Commands:} how accurate is the model on our voices and our mic, compared with FSC? When it is unsure, does
+        it \emph{reject} (red LED) rather than \emph{act wrongly}?
+  \item \textbf{End to end:} does ``marvin, \ldots'' switch the right LED, and blink red for the refused phrases?
 \end{enumerate}
 
-\section*{Summary: what each person records}
+\section*{What each person records}
 \begin{center}\small
-\begin{tabularx}{\linewidth}{@{}lp{0.38\linewidth}cccX@{}}
+\begin{tabularx}{\linewidth}{@{}l p{0.28\linewidth} c c l X@{}}
 \toprule
-Set & What & Length & Per person & Total (3) & Used for \\
+Set & What & Per person & Total (3) & How & Used by \\
 \midrule
-A.\ \code{wake} & ``marvin'' alone & 1.5\,s & 30 & 90 & wake false-reject rate, threshold sweep \\
-B.\ \code{wake\_neg} & 8 sound-alike words $\times$ 5 & 1.5\,s & 40 & 120 & wake false accepts on hard words \\
-C.\ \code{cmd} & 13 command phrases $\times$ 10 & 4\,s & 130 & 390 & own-voice accuracy, exits, rejects \\
-D.\ \code{session} & ``marvin, $<$command$>$'' once per phrase & 6\,s & 13 & 39 & end-to-end replay tests (\code{--replay}) \\
-E.\ \code{distract} & 8 everyday sentences, no ``marvin'' & 4\,s & 8 & 24 & wake must \emph{not} fire on normal talk \\
+\textbf{A.\ wake} & ``marvin'' & 30 & 90 & \code{record\_own.py} & \code{sweep.py --own\_wake} (false rejects) \\
+\textbf{C.\ cmd} & 13 command lines $\times$ 10 & 130 & 390 & \code{record\_own.py} & \code{eval\_exits --splits own} \\
+B.\ wake\_neg & 8 sound-alike words $\times$ 5 & 40 & 120 & by hand & \code{sweep.py --own\_neg} (false accepts) \\
+D.\ session & ``marvin, $<$command$>$'' $\times$ 13 & 13 & 39 & by hand & \code{--replay} (end to end) \\
+E.\ distract & 8 everyday sentences & 8 & 24 & by hand & \code{sweep.py --own\_neg} (must not wake) \\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{Per person}} & \textbf{221 clips} & \textbf{663} & about 35--45 min with breaks \\
+ & \textbf{Per person} & \textbf{221} & \textbf{663} & & about 35--45 min with breaks \\
 \midrule
-F.\ \code{noise} & room noise, nobody says ``marvin'' (Role A, once) & 1--2\,h & -- & 1 file & false accepts per hour \\
+F.\ noise & room, nobody says ``marvin'' & -- & 1--2\,h & Pi, once & \code{sweep.py --noise\_wav} (FA/hour) \\
 \bottomrule
 \end{tabularx}
 \end{center}
-Sets A and C are \textbf{required}. B, D and E are strongly recommended (they are small). F is one long recording on
-the Pi, done once.
+\textbf{A and C are required} (160 clips, about 25 min). B, D and E are small and strongly recommended. F is one long
+recording on the Pi (Role A).
 
 \section*{Setup (same for everyone)}
 \begin{itemize}
-  \item \textbf{Mic: the demo mic}, i.e.\ the USB earphone mic on the Pi, at the stored 71\% capture gain. The point is to
-        measure the system as it will be demoed. If someone cannot reach the Pi, use a laptop mic and write
-        \code{mic=laptop} in the manifest; never mix mics without saying so.
-  \item \textbf{Format:} WAV, 16\,kHz, mono, 16-bit. The Pi's ALSA default already resamples to that.
-  \item \textbf{Speaker IDs:} \code{spkA}, \code{spkB}, \code{spkC} (by role). Do not put names in file names or the manifest.
-  \item \textbf{Room:} a normal room. Record each set under the conditions in the plan below (distance and noise),
-        so the data is not all ``perfect''.
-  \item \textbf{Check the first 5 clips} by listening back before recording the rest: no clipping (peak below about
-        0.9), the speech fully inside the clip, starting within about 0.5\,s.
+  \item \textbf{Mic: the demo mic}, i.e.\ the USB earphone mic on the Pi at its stored 71\% capture gain, so we measure
+        what we demo. If you record on a laptop instead, say so in the speaker name (e.g.\ \code{b\_laptop}) so the
+        results can be split by mic.
+  \item \textbf{Speaker name:} \code{--speaker} ends up in file names and in the \code{by\_speaker.csv} results that get
+        committed. Use a role letter (\code{a}, \code{b}, \code{c}), not your name.
+  \item \textbf{Format:} 16\,kHz mono WAV. \code{record\_own.py} handles it; the \code{arecord} lines below do the same.
+  \item \textbf{Stop the demo first} (LED listener, live demo, practice), so nothing else holds the mic.
+  \item \textbf{Listen to your first 3 clips}: the word fully inside the clip, no clipping, not too quiet.
+  \item Speak naturally. Vary speed and tone a little; do not over-enunciate.
 \end{itemize}
 
-\subsection*{Distance and noise plan}
+\section*{Sets A and C with \code{record\_own.py} (required)}
+On the Pi (\code{ssh pi}, then \code{cd \textasciitilde/offline-early-exit-voice-assistant}):
 \begin{center}\small
-\begin{tabular}{@{}lll@{}}
-\toprule
-Set & Takes & Conditions \\
-\midrule
-A.\ wake (30) & 10 + 10 + 10 & 10\,cm quiet \textperiodcentered{} 50\,cm quiet \textperiodcentered{} 50\,cm with background noise (fan, TV or music low) \\
-B.\ wake\_neg (5 per word) & 3 + 2 & 10\,cm quiet \textperiodcentered{} 50\,cm with background noise \\
-C.\ cmd (10 per phrase) & 4 + 3 + 3 & 10\,cm quiet \textperiodcentered{} 50\,cm quiet \textperiodcentered{} 50\,cm with background noise \\
-D.\ session & 1 per phrase & 10--30\,cm, natural pace, short pause after ``marvin'' on about half of them \\
-E.\ distract & 1 per sentence & 50\,cm, normal conversational voice \\
-\bottomrule
+\begin{tabular}{@{}ll@{}}
+\code{.venv/bin/python data/record\_own.py --list\_devices} & find the mic (\code{--device N} if not default) \\
+\code{.venv/bin/python data/record\_own.py --speaker a} & 30 wake clips, then 130 command clips \\
+\code{\ldots{} --speaker a --what wake} \ or \ \code{--what cmd} & only one of the two sets \\
 \end{tabular}
 \end{center}
-Vary the speed and tone a little between takes (normal, a bit fast, a bit slow), the way people really talk.
-Do \textbf{not} over-enunciate.
+For each clip it shows the line and a \textbf{condition}, then waits. At the prompt: \textbf{Enter} = record,
+\textbf{r} = redo the last clip, \textbf{s} = skip, \textbf{q} = quit. Running it again resumes where you stopped.
+\begin{itemize}
+  \item \textbf{Conditions} cycle automatically: \emph{close, quiet} $\rightarrow$ \emph{about 1\,m away} $\rightarrow$
+        \emph{about 3\,m away} $\rightarrow$ \emph{with background noise (fan, music, talking)}. Do what the prompt says;
+        it is stored with every command clip.
+  \item \textbf{Wake clips} record 2\,s and keep the loudest 1\,s, so say ``marvin'' any time within the 2\,s.
+  \item \textbf{Command clips} are 4\,s. Start speaking right after Enter.
+  \item \textbf{Where it goes:} commands $\rightarrow$ \code{data/own/<speaker>/NNN.wav} plus one row in
+        \code{data/prepared/fsc\_own.csv} (columns path, action, object, location, text, speaker, expected,
+        condition); wake $\rightarrow$ \code{data/own/wake/<speaker>\_NNN.wav}. Labels come from the phrase table in the script,
+        never from what the model hears.
+\end{itemize}
 
-\section*{The lines and their labels}
-Labels are the FSC names the model predicts (\code{action / object / location}) and \code{expected} is what the
-system should do. Copy them into the manifest exactly. \textbf{Never change a label to make a result look better.}
-
-\subsection*{C.\ Commands: 10 takes each}
+\subsection*{The 13 command lines (set C, 10 takes each; the script prompts them round robin)}
 \begin{center}\footnotesize
-\begin{tabularx}{\linewidth}{@{}r p{0.27\linewidth} lll l X@{}}
+\begin{tabularx}{\linewidth}{@{}r p{0.26\linewidth} lll l X@{}}
 \toprule
-ID & Say exactly & action & object & location & expected & takes \\
+\# & Say exactly & action & object & location & expected & takes (tick) \\
 \midrule
-c01 & turn on the lights & activate & lights & none & act & \boxes{10}\\
-c02 & turn off the lights & deactivate & lights & none & act & \boxes{10}\\
-c03 & turn on the kitchen lights & activate & lights & kitchen & act & \boxes{10}\\
-c04 & turn off the kitchen lights & deactivate & lights & kitchen & act & \boxes{10}\\
-c05 & turn on the bedroom lights & activate & lights & bedroom & act & \boxes{10}\\
-c06 & turn off the bedroom lights & deactivate & lights & bedroom & act & \boxes{10}\\
-c07 & switch on the lights & activate & lights & none & act & \boxes{10}\\
-c08 & lights on & activate & lights & none & act & \boxes{10}\\
-c09 & turn the lights off & deactivate & lights & none & act & \boxes{10}\\
-c10 & turn on the washroom lights & activate & lights & washroom & ignore\_no\_device & \boxes{10}\\
-c11 & turn up the heat & increase & heat & none & ignore\_no\_device & \boxes{10}\\
-c12 & play music & activate & music & none & ignore\_no\_device & \boxes{10}\\
-c13 & turn on the living room lights & activate & lights & none & act\_not\_in\_fsc & \boxes{10}\\
+1 & turn on the lights & activate & lights & none & act & \boxes{10}\\
+2 & turn off the lights & deactivate & lights & none & act & \boxes{10}\\
+3 & turn on the kitchen lights & activate & lights & kitchen & act & \boxes{10}\\
+4 & turn off the kitchen lights & deactivate & lights & kitchen & act & \boxes{10}\\
+5 & turn on the bedroom lights & activate & lights & bedroom & act & \boxes{10}\\
+6 & turn off the bedroom lights & deactivate & lights & bedroom & act & \boxes{10}\\
+7 & switch on the lights & activate & lights & none & act & \boxes{10}\\
+8 & lights on & activate & lights & none & act & \boxes{10}\\
+9 & turn the lights off & deactivate & lights & none & act & \boxes{10}\\
+10 & turn on the washroom lights & activate & lights & washroom & ignore\_no\_device & \boxes{10}\\
+11 & turn up the heat & increase & heat & none & ignore\_no\_device & \boxes{10}\\
+12 & play music & activate & music & none & ignore\_no\_device & \boxes{10}\\
+13 & turn on the living room lights & activate & lights & none & act\_not\_in\_fsc & \boxes{10}\\
 \bottomrule
 \end{tabularx}
 \end{center}
 \begin{itemize}
-  \item \code{act}: the right room LED must switch. ``No room'' (c01, c02, c07--c09) means the living room.
-  \item \code{ignore\_no\_device}: the model may understand it, but there is no such device, so the red LED must blink
-        and no room LED may change.
+  \item \code{act}: the right room LED must switch. No room said (lines 1, 2, 7--9) means the living room.
+  \item \code{ignore\_no\_device}: there is no such device, so the red LED must blink and no room LED may change.
   \item \code{act\_not\_in\_fsc}: ``living room'' never occurs in FSC, so expect it to be weaker. Report it as it comes out.
 \end{itemize}
 
-\subsection*{A.\ Wake word, and B.\ hard negatives (5 takes each)}
+\section*{Sets B, D, E by hand (recommended)}
+\code{record\_own.py} does not cover these, so use \code{arecord} on the Pi into the folders below. Each line
+records one clip; start speaking right after you press Enter.
+\infobox{\code{mkdir -p data/own/wake\_neg data/own/session data/own/distract data/own/noise}\\[2pt]
+\code{arecord -f S16\_LE -r 16000 -c 1 -d 2 data/own/wake\_neg/a\_marvel\_1.wav} \hfill (B: 2\,s)\\
+\code{arecord -f S16\_LE -r 16000 -c 1 -d 6 data/own/session/a\_s03.wav} \hfill (D: 6\,s, line 3)\\
+\code{arecord -f S16\_LE -r 16000 -c 1 -d 4 data/own/distract/a\_d01.wav} \hfill (E: 4\,s)\\[2pt]
+Replace \code{a} with your speaker letter. File names: \code{<speaker>\_<word or id>\_<take>.wav}.}
+
 \begin{center}\footnotesize
-\begin{tabular}{@{}llll@{\qquad}llll@{}}
+\begin{tabular}{@{}p{0.3\linewidth}p{0.3\linewidth}p{0.33\linewidth}@{}}
 \toprule
-ID & Say & expected & takes & ID & Say & expected & takes \\
+\textbf{B.\ Sound-alikes} (5 each, 2\,s) & \textbf{D.\ Sessions} (one each, 6\,s) & \textbf{E.\ Distractors} (one each, 4\,s) \\
 \midrule
-w00 & marvin (30 takes) & wake & \boxes{10} & n01 & marvel & no\_wake & \boxes{5}\\
- & & & \boxes{10} & n02 & martin & no\_wake & \boxes{5}\\
- & & & \boxes{10} & n03 & marlin & no\_wake & \boxes{5}\\
- & & & & n04 & carving & no\_wake & \boxes{5}\\
- & & & & n05 & marble & no\_wake & \boxes{5}\\
- & & & & n06 & garden & no\_wake & \boxes{5}\\
- & & & & n07 & morning & no\_wake & \boxes{5}\\
- & & & & n08 & starving & no\_wake & \boxes{5}\\
+marvel \boxes{5} & ``marvin, '' + each of lines 1--13, & d01 what time is it \cb \\
+martin \boxes{5} & e.g.\ \code{a\_s03.wav} = ``marvin, turn & d02 dinner is ready \cb \\
+marlin \boxes{5} & on the kitchen lights''. & d03 did you see the game \cb \\
+carving \boxes{5} & On about half of them, pause & d04 I will be back soon \cb \\
+marble \boxes{5} & $\sim$0.5\,s after ``marvin'' and add & d05 the weather is nice today \cb \\
+garden \boxes{5} & \code{\_pause} to the file name & d06 can you pass the salt \cb \\
+morning \boxes{5} & (tests the known cut-off issue). & d07 turn the page \cb \\
+starving \boxes{5} & \boxes{13} & d08 call me later \cb \\
 \bottomrule
 \end{tabular}
 \end{center}
+B and E both go to the sweep as non-wake clips (\code{--own\_neg}). Keep them in separate folders so we can report
+them separately.
 
-\subsection*{D.\ Sessions (one take per command, 6\,s each)}
-Say ``marvin, \ldots'' followed by each of c01--c13, e.g.\ ``marvin, turn on the kitchen lights''. Labels are the
-same as the command's, with \code{kind=session}. On about half, pause briefly (about 0.5\,s) after ``marvin''; note
-\code{pause=yes} in the manifest. These replay the known ``command after a pause'' issue.
+\section*{Set F: room noise (Role A, once)}
+1--2 hours of the normal room on the Pi mic with nobody saying ``marvin'' (talking, TV or music are fine; that is
+the point). Note roughly what happened when (e.g.\ ``0--30 min quiet, 30--60 min TV'').\\
+\code{arecord -f S16\_LE -r 16000 -c 1 -d 3600 data/own/noise/room\_noise\_01.wav} \quad (1\,h, about 115\,MB)
 
-\subsection*{E.\ Distractors (one take each, expected \code{no\_wake})}
-\begin{center}\footnotesize
-\begin{tabular}{@{}ll@{\qquad}ll@{}}
-d01 & what time is it & d05 & the weather is nice today \\
-d02 & dinner is ready & d06 & can you pass the salt \\
-d03 & did you see the game & d07 & turn the page \\
-d04 & I will be back soon & d08 & call me later \\
-\end{tabular}
-\end{center}
-
-\subsection*{F.\ Room noise (Role A, once)}
-1--2 hours of the normal room on the Pi mic with nobody saying ``marvin'': people may talk, TV or music may run.
-Write down roughly what happened (e.g.\ ``0--30\,min quiet, 30--60\,min TV''). It replaces
-\code{147\_0\_room\_noise.wav}. Recording 1\,h:
-\code{arecord -f S16\_LE -r 16000 -c 1 -d 3600 data/own/real/noise/room\_noise\_01.wav}
-(about 115\,MB per hour; check free space first).
-
-\section*{File names and folders}
-Real recordings live next to the placeholders, in their own folder, so nothing is mixed up:
-\begin{center}\small
-\begin{tabular}{@{}l@{}}
-\code{data/own/real/<spk>/<set>/<spk>\_<id>\_<take>.wav}\\[2pt]
-e.g.\ \code{data/own/real/spkA/cmd/spkA\_c03\_07.wav} \quad (spkA, ``turn on the kitchen lights'', take 7)\\
-\code{\phantom{e.g.\ }data/own/real/spkB/wake/spkB\_w00\_23.wav}\\
-\code{\phantom{e.g.\ }data/own/real/spkC/session/spkC\_s05\_01.wav} \quad (session with c05)\\
-\end{tabular}
-\end{center}
-\code{data/own/} is ignored by git: \textbf{recordings are never committed or pushed}. Share them between us
-privately (e.g.\ a zip in the team drive), not in the public repo.
-
-\section*{Manifest (one row per clip)}
-\code{data/own/real/manifest.csv}, same first columns as \code{fsc\_test.csv} and the placeholder manifest, so the
-evaluation code reads it unchanged:
-\begin{center}\scriptsize
-\begin{tabular}{@{}l@{}}
-\code{path,action,object,location,text,kind,expected,speaker,distance\_cm,noise,mic,pause,take,source}\\
-\code{spkA/cmd/spkA\_c03\_07.wav,activate,lights,kitchen,turn on the kitchen lights,command,act,spkA,50,fan,pi,,7,real}\\
-\code{spkA/wake/spkA\_w00\_23.wav,none,none,none,marvin,wake,wake,spkA,50,tv,pi,,23,real}\\
-\code{spkA/session/spkA\_s05\_01.wav,activate,lights,bedroom,marvin; turn on the bedroom lights,session,act,spkA,20,quiet,pi,yes,1,real}\\
-\end{tabular}
-\end{center}
-\code{kind} $\in$ \{wake, wake\_neg, command, session, distract\}; \code{noise} $\in$ \{quiet, fan, tv, music, talk\};
-\code{mic} $\in$ \{pi, laptop\}; wake, wake\_neg and distract rows use \code{none} for action/object/location.
-(\code{text} must not contain commas; write ``marvin; \ldots'' in sessions.)
-
-\section*{How to record}
-\textbf{Preferred:} \code{data/record\_own.py} (worklist step 6, Role C). It prompts each line, records the right
-length, names the file and writes the manifest row. Until it exists, record on the Pi by hand:
-\begin{center}\footnotesize
-\begin{tabular}{@{}l@{}}
-\code{cd \textasciitilde/offline-early-exit-voice-assistant \&\& mkdir -p data/own/real/spkA/cmd}\\
-\code{for t in \$(seq -w 1 10); do echo "take \$t: say: turn on the kitchen lights"; sleep 1;}\\
-\code{\ \ arecord -q -f S16\_LE -r 16000 -c 1 -d 4 data/own/real/spkA/cmd/spkA\_c03\_\$t.wav; done}\\
-\end{tabular}
-\end{center}
-Start speaking right after the prompt. Use \code{-d 2} for 1.5\,s clips if \code{arecord} only takes whole seconds
-(the evaluation crops or pads to 1\,s / 4\,s anyway). Stop the LED listener and the demo first, so nothing else
-holds the mic.
+\section*{After recording: pool and evaluate}
+\begin{enumerate}
+  \item \textbf{Pool} everything on one machine: copy each \code{data/own/<speaker>/}, \code{data/own/wake/} and the
+        B/D/E/F folders, and append each person's \code{fsc\_own.csv} rows (without the header) to one
+        \code{data/prepared/fsc\_own.csv}. Paths are relative to the repo root. \textbf{Audio is never committed}:
+        \code{data/own/} and \code{data/prepared/} are ignored by git; share via the team drive.
+  \item \textbf{Wake sweep} (worklist step 7):\\
+        \code{python -m src.wakeword.sweep --own\_wake data/own/wake --own\_neg data/own/wake\_neg} \\
+        \code{\phantom{python} --noise\_wav data/own/noise/room\_noise\_01.wav --target pi4}\\
+        Then once more with \code{--own\_neg data/own/distract} for the normal-talk false accepts.
+  \item \textbf{Own-voice accuracy} (step 9):
+        \code{python -m src.encoder.eval\_exits --lams 10 --int8\_only --splits own}\\
+        $\rightarrow$ \code{by\_speaker.csv}, \code{by\_phrase.csv}, \code{per\_clip.csv} in a new \code{results/} folder.
+  \item \textbf{End to end} (step 11), with the LED board connected:
+        \code{scripts/led\_test.sh --replay data/own/session/a\_s03.wav --no\_calibrate}
+\end{enumerate}
 
 \section*{Rules}
 \begin{itemize}
-  \item A mistake (wrong words, cough, clipped start) $\rightarrow$ re-record the take. Do not keep it with a fixed label.
-  \item Keep every good take, even if the model later gets it wrong. Getting it wrong is the result.
-  \item Do not listen to model outputs while recording, so nobody adapts their voice to the model.
-  \item Fill the checkboxes as you go; at the end, the manifest must have exactly one row per file.
+  \item Wrong word, cough or cut-off start $\rightarrow$ press \textbf{r} and redo it. Never keep it with a fixed label.
+  \item Keep every good take, even if the model gets it wrong later. That \emph{is} the result.
+  \item Never edit a label in \code{fsc\_own.csv} to make a number look better.
 \end{itemize}
 
-\okbox{\textbf{Done when} \code{data/own/real/} has 221 clips per speaker (at least the 160 of sets A and C), the
-manifest has one row per file, and the room-noise file exists. Then: wake sweep (step 7) and own-voice evaluation
-(step 9) in \code{report/main.pdf}.}
+\okbox{\textbf{Done when} each speaker has 30 wake clips and 130 rows in \code{fsc\_own.csv} (sets A and C), the
+B/D/E folders have 40/13/8 clips per speaker, and the room-noise file exists.}
 
-\section*{Per-person tally}
+\section*{Tally}
 \begin{center}\small
-\begin{tabular}{@{}lccccccc@{}}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
-Speaker & A wake (30) & B wake\_neg (40) & C cmd (130) & D session (13) & E distract (8) & total (221) & manifest checked \\
+Speaker & A wake (30) & C cmd (130) & B sound-alikes (40) & D sessions (13) & E distract (8) & pooled \\
 \midrule
-spkA & & & & & & & \cb \\
-spkB & & & & & & & \cb \\
-spkC & & & & & & & \cb \\
+a & & & & & & \cb \\
+b & & & & & & \cb \\
+c & & & & & & \cb \\
+\midrule
+F room noise & \multicolumn{5}{l}{\cb\ recorded (1--2\,h) \quad \cb\ notes on what happened when} & \cb \\
 \bottomrule
 \end{tabular}
 \end{center}
