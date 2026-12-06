@@ -2,6 +2,8 @@
 
 usage: python -m src.encoder.train_exits --encoder checkpoints/student/encoder.pt --tag distill
 Saves checkpoints/exits_<tag>_lam<lambda>.pt and results/<run>/exits_val.csv. Same seed for every lambda.
+Extra seeds: --seed 1 --lams 5 10 --tag distill_s1 (put the seed in the tag so the checkpoints don't clash).
+The seed changes the head init and the batch order, the encoder starts from the same distilled checkpoint.
 """
 import argparse
 import os
@@ -68,8 +70,12 @@ if __name__ == "__main__":
     ap.add_argument("--tag", default="distill")
     ap.add_argument("--epochs", type=int, default=None)
     ap.add_argument("--resume", action="store_true", help="skip finished lambdas, continue unfinished ones")
+    ap.add_argument("--seed", type=int, default=None, help="default: seed from the config")
+    ap.add_argument("--lams", type=int, nargs="+", default=None, help="default: loss.lambda_sweep from the config")
     args = ap.parse_args()
     cfg = yaml.safe_load(open(args.config))
+    seed = cfg["seed"] if args.seed is None else args.seed
+    lams = args.lams or cfg["loss"]["lambda_sweep"]
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     prep = cfg["prepared_dir"]
     train = FSCDataset(f"{prep}/fsc_train.csv", f"{prep}/fsc_labels.json", cfg["audio"])
@@ -78,14 +84,14 @@ if __name__ == "__main__":
     vl = DataLoader(valid, cfg["train"]["batch_size"])
     os.makedirs("checkpoints", exist_ok=True)
     rows = []
-    for lam in cfg["loss"]["lambda_sweep"]:
-        model = train_one(cfg, lam, args.encoder, tl, dev, args.epochs or cfg["train"]["epochs"], cfg["seed"],
+    for lam in lams:
+        model = train_one(cfg, lam, args.encoder, tl, dev, args.epochs or cfg["train"]["epochs"], seed,
                           args.tag, args.resume)
         outs, ys = collect_outputs(model, vl, dev)
         p = cfg["policy"]
         for allow in [True, False]:
             r = evaluate_policy(outs, ys, p["act_thresh"], p["reject_thresh"], allow_reject=allow)
-            r.update({"tag": args.tag, "lambda": lam, "allow_reject": allow, "split": "valid"})
+            r.update({"tag": args.tag, "seed": seed, "lambda": lam, "allow_reject": allow, "split": "valid"})
             r["exit_counts"] = str(r["exit_counts"])
             print(r)
             rows.append(r)
