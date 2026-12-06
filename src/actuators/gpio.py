@@ -79,6 +79,13 @@ class GpioActuators:
         self.light = self.leds.get(gpio_cfg["led_pin"])              # the shared LED (device test, old name)
         self.status = StatusLeds(status_pins, led_factory)
 
+    def close(self) -> None:
+        """All LEDs off and the pins released (called when the listener stops)."""
+        for led in list(self.leds.values()) + list(self.status.leds.values()):
+            led.value = 0
+            if hasattr(led, "close"):
+                led.close()
+
     def indicate(self, event: str) -> bool:
         """Blink the status LED for 'wake' (green) or 'reject' (red)."""
         return self.status.blink(event)
@@ -126,8 +133,13 @@ def handle_indicator(act, payload) -> str:
 
 def serve_mqtt(gpio_cfg: dict, mqtt_cfg: dict) -> None:
     """Listen on home/+/set and apply commands. Run this on the pi next to the broker."""
+    import signal
+
     import paho.mqtt.client as mqtt
     act = GpioActuators(gpio_cfg)
+    # the demo scripts stop the listener with kill (SIGTERM). Turn that into a normal exit so gpiozero switches the
+    # LEDs off and releases the pins, instead of leaving the last room LED on.
+    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(SystemExit(0)))
 
     prefix = mqtt_cfg["topic_prefix"]
     status_topic, indicator_topic = f"{prefix}/status", f"{prefix}/indicator"
@@ -145,7 +157,10 @@ def serve_mqtt(gpio_cfg: dict, mqtt_cfg: dict) -> None:
     client.connect(mqtt_cfg["host"], mqtt_cfg["port"])
     client.subscribe(f"{prefix}/+/set")
     client.subscribe(indicator_topic)
-    client.loop_forever()
+    try:
+        client.loop_forever()
+    finally:
+        act.close()
 
 
 if __name__ == "__main__":

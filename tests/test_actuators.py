@@ -205,3 +205,12 @@ def test_wiring_table_comes_from_the_config():
     assert "red" in lines[4] and "GPIO 23, pin 16" in lines[4]
     rewired = wiring_table({**STATUS_CFG, "status_led_pins": {"wake": 5, "reject": None}})
     assert "GPIO 5, pin 29" in rewired[3] and "not wired" in rewired[4]
+
+
+def test_close_switches_every_led_off():
+    from src.actuators.gpio import GpioActuators
+    from src.actuators.mock import FakeLED
+    act = GpioActuators(STATUS_CFG, led_factory=FakeLED)
+    act.apply(Command("bedroom_lights", "on"))
+    act.close()
+    assert all(led.value == 0 for led in list(act.leds.values()) + list(act.status.leds.values()))
