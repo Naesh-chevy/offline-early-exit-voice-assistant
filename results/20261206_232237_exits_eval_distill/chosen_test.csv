@@ -1,0 +1,4 @@
+false_action_rate,reject_rate,act_rate,acc_when_acted,mean_exit,exit_counts,lambda,policy,act_thresh,split,precision,chosen_on,compute_cost,git_hash,target,machine,os,governor,temp_c
+0.010282098602689164,0.003691009754811495,0.9963089902451885,0.9896798094734056,2.561033482731347,"[0, 1665, 2128]",10,early_reject,0.98,test,fp32 torch,valid,0.1,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+0.011600316372264698,0.0,1.0,0.9883996836277353,2.561033482731347,"[0, 1665, 2128]",10,early_noreject,0.98,test,fp32 torch,valid,0.1,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+0.00896388083311363,0.00738201950962299,0.992617980490377,0.9909694555112882,3.0,"[0, 0, 3793]",10,full_reject,0.99,test,fp32 torch,valid,0.1,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a

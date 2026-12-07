@@ -1,0 +1,745 @@
+lambda,split,precision,policy,text,n,act_rate,reject_rate,intent_acc,false_action_rate,correct_action_rate,wrong_action_rate,nothing_sent_ok_rate,missed_rate,mean_exit,expected,git_hash,target,machine,os,governor,temp_c
+10,test,fp32 torch,early_reject,Allow a different language,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bathroom heat down,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6153846153846154,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bathroom heat up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6666666666666665,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bathroom lights on,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.75,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bedroom heat down,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.857142857142857,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bedroom heat up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.933333333333333,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bedroom lights off,16,1.0,0.0,0.9375,0.0625,0.9375,0.0625,0.0,0.0,2.375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bedroom lights on,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.6875,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bring juice,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bring me my shoes,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bring me my socks,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,2.0714285714285716,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bring me some juice,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bring me the newspaper,14,0.9285714285714286,0.07142857142857142,0.9285714285714286,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bring my shoes,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bring my socks,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bring newspaper,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bring shoes,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bring socks,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bring some juice,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Bring the newspaper,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Change language,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9444444444444446,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Change system language,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8666666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Change the language,15,0.9333333333333333,0.06666666666666667,1.0,0.0,0.0,0.0,1.0,0.0,2.933333333333333,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Could you decrease the heating please?,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,2.2857142857142856,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Could you decrease the heating?,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Could you increase the heating please?,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8333333333333335,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Could you increase the heating?,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.857142857142857,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Decrease audio volume,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Decrease sound levels,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Decrease the heating,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.3076923076923075,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Decrease the heating in the bathroom,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.769230769230769,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Decrease the heating in the bedroom,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.769230769230769,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Decrease the heating in the kitchen,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0714285714285716,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Decrease the heating in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.5,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Decrease the temperature,16,0.9375,0.0625,0.875,0.0625,0.0,0.0,1.0,0.0,2.375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Decrease the temperature in the bathroom,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,2.5,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Decrease the temperature in the bedroom,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,2.466666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Decrease the temperature in the kitchen,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,2.0714285714285716,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Decrease the temperature in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.357142857142857,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Decrease the volume,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Decrease volume,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.7857142857142856,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Far too loud,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Far too quiet,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Fetch my shoes,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Fetch my socks,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.066666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Fetch the newspaper,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Get me my shoes,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Get me my socks,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0714285714285716,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Get me some juice,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Get me the newspaper,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Go get me my shoes,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Go get me my socks,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Go get me some juice,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Go get the newspaper,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Heat down,16,0.9375,0.0625,1.0,0.0,0.0,0.0,1.0,0.0,2.4375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Heat up,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9285714285714284,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,I can't hear that,17,0.9411764705882353,0.058823529411764705,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,"I couldn't hear anything, turn up the volume",16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,"I need to hear this, increase the volume",15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,I need to practice my Chinese. Switch the language,14,0.9285714285714286,0.07142857142857142,0.8571428571428571,0.07142857142857142,0.0,0.0,1.0,0.0,2.0714285714285716,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,I need to practice my English. Switch the language,15,0.8666666666666667,0.13333333333333333,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,I need to practice my German. Switch the language,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,I need to practice my Korean. Switch the language,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.066666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,I need volume,15,1.0,0.0,0.8666666666666667,0.13333333333333333,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Increase the heating,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.75,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Increase the heating in the bathroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.7333333333333334,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Increase the heating in the bedroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.857142857142857,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Increase the heating in the kitchen,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9285714285714284,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Increase the heating in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.5,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Increase the sound,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8823529411764706,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Increase the sound volume,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Increase the temperature,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8666666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Increase the temperature in the bathroom,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.625,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Increase the temperature in the bedroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8666666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Increase the temperature in the kitchen,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.7142857142857144,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Increase the temperature in the washroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Increase the volume,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,"It’s too loud, turn it down",15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,"It’s too loud, turn the volume down",16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Kitchen heat down,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0714285714285716,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Kitchen heat up,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9285714285714284,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Kitchen lights off,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Kitchen lights on,17,0.9411764705882353,0.058823529411764705,0.9411764705882353,0.0,0.9411764705882353,0.0,0.0,0.058823529411764705,2.5294117647058822,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Lamp off,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Lamp on,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Language settings,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9285714285714284,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Less heat,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Lights off,17,1.0,0.0,0.9411764705882353,0.058823529411764705,0.9411764705882353,0.0,0.0,0.058823529411764705,2.1176470588235294,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Lights off in the bedroom,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.1875,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Lights off in the kitchen,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Lights off in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Lights on,17,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.4705882352941178,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Lights on in the bathroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.933333333333333,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Lights on in the bedroom,17,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.588235294117647,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Lights on in the kitchen,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.6875,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Lights on in the washroom,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.5625,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Louder,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Louder phone,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Louder please,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Lower the volume,15,0.9333333333333333,0.06666666666666667,0.9333333333333333,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Make it cooler,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Make it hotter,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Make it louder,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Make it quieter,15,0.9333333333333333,0.06666666666666667,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Make the music louder,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Make the music softer,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9444444444444446,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,More heat,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,OK now switch the main language to Chinese,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,OK now switch the main language to English,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,OK now switch the main language to German,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,OK now switch the main language to Korean,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,2.0714285714285716,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Open language settings,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Pause,8,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Pause music,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Pause the music,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.111111111111111,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Play,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Play music,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.7142857142857144,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Play the music,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9473684210526314,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Put on the music,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.736842105263158,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Quieter,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Reduce audio volume,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Resume,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Resume music,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Set language to Chinese,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Set language to English,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Set language to German,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Set language to Korean,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Set my device to Chinese,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Set my phone's language to Chinese,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Set my phone's language to English,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Set my phone's language to German,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Set my phone's language to Korean,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.076923076923077,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Set the language,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Start the music,19,0.9473684210526315,0.05263157894736842,0.9473684210526315,0.05263157894736842,0.0,0.0,1.0,0.0,2.8947368421052633,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Stop,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.142857142857143,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Stop music,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.066666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Stop the music,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0588235294117645,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch language,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.933333333333333,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch languages,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6923076923076925,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch off the lamp,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch off the lights,19,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch off the lights in the bedroom,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.1875,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch off the lights in the kitchen,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch off the washroom lights,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0625,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch on the bathroom lights,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch on the kitchen lights,14,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.357142857142857,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch on the lamp,16,1.0,0.0,0.9375,0.0625,0.0,0.0625,0.9375,0.0,2.0625,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch on the lights,18,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.1666666666666665,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch on the lights in the bedroom,17,1.0,0.0,0.9411764705882353,0.058823529411764705,0.9411764705882353,0.0,0.0,0.058823529411764705,2.764705882352941,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch on the lights in the kitchen,17,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.6470588235294117,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch on the washroom lights,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.4,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch the bedroom lights off,16,1.0,0.0,0.9375,0.0625,0.9375,0.0625,0.0,0.0,2.25,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch the bedroom lights on,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.9285714285714286,0.07142857142857142,0.0,0.0,2.5,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch the kitchen lights on,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.3125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch the language,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch the lights off,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.9333333333333333,0.06666666666666667,0.0,0.0,2.066666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch the lights off in the kitchen,16,0.9375,0.0625,1.0,0.0,0.9375,0.0,0.0,0.0625,2.125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Switch the lights on,18,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.111111111111111,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,That's too quiet,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.875,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,That’s too loud,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,"This video sound is too low, turn up the volume",16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6875,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Too loud,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Too quiet,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.764705882352941,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn down the bathroom temperature,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9285714285714284,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn down the bedroom heat,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8666666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn down the heat,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0555555555555554,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn down the heat in the bathroom,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.769230769230769,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn down the heat in the kitchen,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.2,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn down the heat in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.7142857142857144,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn down the temperature,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.263157894736842,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn down the temperature in the bedroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.7142857142857144,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn down the temperature in the kitchen,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.3846153846153846,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn down the volume,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn down the washroom temperature,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.75,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn it down,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn it up,15,0.9333333333333333,0.06666666666666667,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn off the kitchen lights,16,1.0,0.0,0.9375,0.0625,0.9375,0.0625,0.0,0.0,2.125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn off the lamp,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn off the lights,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn off the lights in the bedroom,16,1.0,0.0,0.875,0.125,0.875,0.0625,0.0,0.0625,2.25,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn off the music,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn off the washroom lights,16,1.0,0.0,0.9375,0.0625,0.0,0.0625,0.9375,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn on the bathroom lights,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9285714285714284,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn on the kitchen lights,18,1.0,0.0,0.8888888888888888,0.1111111111111111,0.8888888888888888,0.1111111111111111,0.0,0.0,2.6666666666666665,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn on the lamp,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.1176470588235294,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn on the lights,16,1.0,0.0,0.9375,0.0625,0.9375,0.0,0.0,0.0625,2.3125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn on the lights in the bedroom,17,1.0,0.0,0.9411764705882353,0.058823529411764705,0.9411764705882353,0.058823529411764705,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn on the washroom lights,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.5,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn sound down,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn sound up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8666666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the bathroom lights on,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6666666666666665,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the bedroom heat down,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6666666666666665,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the bedroom heat up,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.5,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the bedroom lights off,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.9333333333333333,0.06666666666666667,0.0,0.0,2.2,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the bedroom lights on,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.5625,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the heat down,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.1578947368421053,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the heat down in the bathroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.7142857142857144,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the heat down in the kitchen,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the heat down in the washroom,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.3846153846153846,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the heat up,19,1.0,0.0,0.9473684210526315,0.05263157894736842,0.0,0.0,1.0,0.0,2.736842105263158,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the heat up in the bathroom,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,2.533333333333333,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the heat up in the kitchen,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.2857142857142856,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the heat up in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.2142857142857144,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the kitchen lights on,17,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.7058823529411766,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the kitchen temperature down,11,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.090909090909091,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the kitchen temperature up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.4,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the lamp off,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the lamp on,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0526315789473686,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the lights off,18,1.0,0.0,0.9444444444444444,0.05555555555555555,0.9444444444444444,0.05555555555555555,0.0,0.0,2.0555555555555554,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the lights off in the kitchen,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the lights on,18,1.0,0.0,0.9444444444444444,0.05555555555555555,0.9444444444444444,0.0,0.0,0.05555555555555555,2.1666666666666665,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the lights on in the kitchen,18,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.7222222222222223,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the sound up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the temperature down,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.210526315789474,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the temperature down in the bathroom,11,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.5454545454545454,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the temperature down in the washroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the temperature in the bedroom down,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.857142857142857,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the temperature in the bedroom up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.466666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the temperature up,18,1.0,0.0,0.9444444444444444,0.05555555555555555,0.0,0.0,1.0,0.0,2.888888888888889,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the temperature up in the bathroom,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6923076923076925,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the temperature up in the washroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6666666666666665,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the volume down,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the volume up,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9444444444444446,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the washroom lights off,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,2.066666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn the washroom lights on,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.3125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn up the bathroom temperature,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9285714285714284,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn up the bedroom heat,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.3076923076923075,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn up the heat,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8333333333333335,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn up the heat in the bathroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.7142857142857144,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn up the heat in the kitchen,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.230769230769231,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn up the heat in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.5,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn up the temperature,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.888888888888889,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn up the temperature in the bedroom,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,2.642857142857143,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn up the temperature in the kitchen,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.2,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn up the volume,17,1.0,0.0,0.9411764705882353,0.058823529411764705,0.0,0.0,1.0,0.0,2.8823529411764706,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn up the washroom temperature,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.642857142857143,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn volume down,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Turn volume up,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Use a different language,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Volume down,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Volume lower,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Volume max,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.764705882352941,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Volume mute,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Volume up,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Washroom heat down,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.5714285714285716,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Washroom heat up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6666666666666665,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Washroom lights off,16,1.0,0.0,0.9375,0.0625,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_reject,Washroom lights on,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.1875,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Allow a different language,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bathroom heat down,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6153846153846154,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bathroom heat up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6666666666666665,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bathroom lights on,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.75,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bedroom heat down,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.857142857142857,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bedroom heat up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.933333333333333,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bedroom lights off,16,1.0,0.0,0.9375,0.0625,0.9375,0.0625,0.0,0.0,2.375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bedroom lights on,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.6875,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bring juice,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bring me my shoes,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bring me my socks,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,2.0714285714285716,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bring me some juice,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bring me the newspaper,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.07142857142857142,0.9285714285714286,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bring my shoes,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bring my socks,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bring newspaper,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bring shoes,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bring socks,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bring some juice,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Bring the newspaper,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Change language,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9444444444444446,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Change system language,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8666666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Change the language,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.933333333333333,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Could you decrease the heating please?,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,2.2857142857142856,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Could you decrease the heating?,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Could you increase the heating please?,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8333333333333335,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Could you increase the heating?,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.857142857142857,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Decrease audio volume,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Decrease sound levels,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Decrease the heating,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.3076923076923075,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Decrease the heating in the bathroom,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.769230769230769,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Decrease the heating in the bedroom,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.769230769230769,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Decrease the heating in the kitchen,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0714285714285716,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Decrease the heating in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.5,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Decrease the temperature,16,1.0,0.0,0.875,0.125,0.0,0.0,1.0,0.0,2.375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Decrease the temperature in the bathroom,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,2.5,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Decrease the temperature in the bedroom,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,2.466666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Decrease the temperature in the kitchen,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,2.0714285714285716,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Decrease the temperature in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.357142857142857,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Decrease the volume,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Decrease volume,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.7857142857142856,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Far too loud,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Far too quiet,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Fetch my shoes,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Fetch my socks,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.066666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Fetch the newspaper,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Get me my shoes,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Get me my socks,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0714285714285716,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Get me some juice,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Get me the newspaper,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Go get me my shoes,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Go get me my socks,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Go get me some juice,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Go get the newspaper,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Heat down,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.4375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Heat up,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9285714285714284,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,I can't hear that,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,"I couldn't hear anything, turn up the volume",16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,"I need to hear this, increase the volume",15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,I need to practice my Chinese. Switch the language,14,1.0,0.0,0.8571428571428571,0.14285714285714285,0.0,0.0,1.0,0.0,2.0714285714285716,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,I need to practice my English. Switch the language,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,I need to practice my German. Switch the language,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,I need to practice my Korean. Switch the language,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.066666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,I need volume,15,1.0,0.0,0.8666666666666667,0.13333333333333333,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Increase the heating,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.75,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Increase the heating in the bathroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.7333333333333334,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Increase the heating in the bedroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.857142857142857,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Increase the heating in the kitchen,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9285714285714284,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Increase the heating in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.5,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Increase the sound,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8823529411764706,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Increase the sound volume,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Increase the temperature,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8666666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Increase the temperature in the bathroom,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.625,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Increase the temperature in the bedroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8666666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Increase the temperature in the kitchen,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.7142857142857144,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Increase the temperature in the washroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Increase the volume,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,"It’s too loud, turn it down",15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,"It’s too loud, turn the volume down",16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Kitchen heat down,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0714285714285716,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Kitchen heat up,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9285714285714284,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Kitchen lights off,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Kitchen lights on,17,1.0,0.0,0.9411764705882353,0.058823529411764705,0.9411764705882353,0.058823529411764705,0.0,0.0,2.5294117647058822,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Lamp off,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Lamp on,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Language settings,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9285714285714284,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Less heat,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Lights off,17,1.0,0.0,0.9411764705882353,0.058823529411764705,0.9411764705882353,0.0,0.0,0.058823529411764705,2.1176470588235294,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Lights off in the bedroom,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.1875,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Lights off in the kitchen,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Lights off in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Lights on,17,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.4705882352941178,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Lights on in the bathroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.933333333333333,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Lights on in the bedroom,17,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.588235294117647,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Lights on in the kitchen,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.6875,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Lights on in the washroom,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.5625,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Louder,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Louder phone,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Louder please,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Lower the volume,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Make it cooler,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Make it hotter,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Make it louder,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Make it quieter,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Make the music louder,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Make the music softer,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9444444444444446,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,More heat,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,OK now switch the main language to Chinese,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,OK now switch the main language to English,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,OK now switch the main language to German,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,OK now switch the main language to Korean,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,2.0714285714285716,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Open language settings,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Pause,8,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Pause music,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Pause the music,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.111111111111111,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Play,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Play music,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.7142857142857144,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Play the music,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9473684210526314,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Put on the music,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.736842105263158,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Quieter,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Reduce audio volume,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Resume,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Resume music,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Set language to Chinese,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Set language to English,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Set language to German,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Set language to Korean,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Set my device to Chinese,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Set my phone's language to Chinese,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Set my phone's language to English,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Set my phone's language to German,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Set my phone's language to Korean,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.076923076923077,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Set the language,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Start the music,19,1.0,0.0,0.9473684210526315,0.05263157894736842,0.0,0.0,1.0,0.0,2.8947368421052633,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Stop,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.142857142857143,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Stop music,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.066666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Stop the music,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0588235294117645,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch language,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.933333333333333,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch languages,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6923076923076925,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch off the lamp,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch off the lights,19,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch off the lights in the bedroom,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.1875,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch off the lights in the kitchen,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch off the washroom lights,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0625,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch on the bathroom lights,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch on the kitchen lights,14,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.357142857142857,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch on the lamp,16,1.0,0.0,0.9375,0.0625,0.0,0.0625,0.9375,0.0,2.0625,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch on the lights,18,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.1666666666666665,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch on the lights in the bedroom,17,1.0,0.0,0.9411764705882353,0.058823529411764705,0.9411764705882353,0.0,0.0,0.058823529411764705,2.764705882352941,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch on the lights in the kitchen,17,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.6470588235294117,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch on the washroom lights,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.4,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch the bedroom lights off,16,1.0,0.0,0.9375,0.0625,0.9375,0.0625,0.0,0.0,2.25,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch the bedroom lights on,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.9285714285714286,0.07142857142857142,0.0,0.0,2.5,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch the kitchen lights on,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.3125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch the language,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch the lights off,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.9333333333333333,0.06666666666666667,0.0,0.0,2.066666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch the lights off in the kitchen,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Switch the lights on,18,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.111111111111111,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,That's too quiet,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.875,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,That’s too loud,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,"This video sound is too low, turn up the volume",16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6875,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Too loud,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Too quiet,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.764705882352941,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn down the bathroom temperature,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9285714285714284,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn down the bedroom heat,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8666666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn down the heat,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0555555555555554,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn down the heat in the bathroom,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.769230769230769,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn down the heat in the kitchen,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.2,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn down the heat in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.7142857142857144,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn down the temperature,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.263157894736842,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn down the temperature in the bedroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.7142857142857144,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn down the temperature in the kitchen,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.3846153846153846,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn down the volume,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn down the washroom temperature,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.75,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn it down,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9375,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn it up,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn off the kitchen lights,16,1.0,0.0,0.9375,0.0625,0.9375,0.0625,0.0,0.0,2.125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn off the lamp,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn off the lights,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn off the lights in the bedroom,16,1.0,0.0,0.875,0.125,0.875,0.0625,0.0,0.0625,2.25,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn off the music,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn off the washroom lights,16,1.0,0.0,0.9375,0.0625,0.0,0.0625,0.9375,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn on the bathroom lights,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9285714285714284,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn on the kitchen lights,18,1.0,0.0,0.8888888888888888,0.1111111111111111,0.8888888888888888,0.1111111111111111,0.0,0.0,2.6666666666666665,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn on the lamp,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.1176470588235294,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn on the lights,16,1.0,0.0,0.9375,0.0625,0.9375,0.0,0.0,0.0625,2.3125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn on the lights in the bedroom,17,1.0,0.0,0.9411764705882353,0.058823529411764705,0.9411764705882353,0.058823529411764705,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn on the washroom lights,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.5,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn sound down,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn sound up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8666666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the bathroom lights on,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6666666666666665,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the bedroom heat down,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6666666666666665,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the bedroom heat up,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.5,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the bedroom lights off,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.9333333333333333,0.06666666666666667,0.0,0.0,2.2,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the bedroom lights on,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.5625,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the heat down,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.1578947368421053,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the heat down in the bathroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.7142857142857144,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the heat down in the kitchen,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the heat down in the washroom,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.3846153846153846,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the heat up,19,1.0,0.0,0.9473684210526315,0.05263157894736842,0.0,0.0,1.0,0.0,2.736842105263158,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the heat up in the bathroom,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,2.533333333333333,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the heat up in the kitchen,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.2857142857142856,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the heat up in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.2142857142857144,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the kitchen lights on,17,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.7058823529411766,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the kitchen temperature down,11,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.090909090909091,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the kitchen temperature up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.4,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the lamp off,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the lamp on,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.0526315789473686,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the lights off,18,1.0,0.0,0.9444444444444444,0.05555555555555555,0.9444444444444444,0.05555555555555555,0.0,0.0,2.0555555555555554,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the lights off in the kitchen,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the lights on,18,1.0,0.0,0.9444444444444444,0.05555555555555555,0.9444444444444444,0.0,0.0,0.05555555555555555,2.1666666666666665,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the lights on in the kitchen,18,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,2.7222222222222223,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the sound up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the temperature down,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.210526315789474,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the temperature down in the bathroom,11,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.5454545454545454,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the temperature down in the washroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the temperature in the bedroom down,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.857142857142857,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the temperature in the bedroom up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.466666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the temperature up,18,1.0,0.0,0.9444444444444444,0.05555555555555555,0.0,0.0,1.0,0.0,2.888888888888889,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the temperature up in the bathroom,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6923076923076925,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the temperature up in the washroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6666666666666665,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the volume down,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the volume up,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9444444444444446,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the washroom lights off,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,2.066666666666667,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn the washroom lights on,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.3125,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn up the bathroom temperature,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.9285714285714284,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn up the bedroom heat,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.3076923076923075,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn up the heat,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.8333333333333335,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn up the heat in the bathroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.7142857142857144,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn up the heat in the kitchen,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.230769230769231,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn up the heat in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.5,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn up the temperature,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.888888888888889,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn up the temperature in the bedroom,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,2.642857142857143,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn up the temperature in the kitchen,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.2,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn up the volume,17,1.0,0.0,0.9411764705882353,0.058823529411764705,0.0,0.0,1.0,0.0,2.8823529411764706,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn up the washroom temperature,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.642857142857143,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn volume down,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Turn volume up,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Use a different language,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Volume down,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Volume lower,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Volume max,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.764705882352941,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Volume mute,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Volume up,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Washroom heat down,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.5714285714285716,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Washroom heat up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.6666666666666665,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Washroom lights off,16,1.0,0.0,0.9375,0.0625,0.0,0.0,1.0,0.0,2.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,early_noreject,Washroom lights on,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,2.1875,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Allow a different language,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bathroom heat down,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bathroom heat up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bathroom lights on,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bedroom heat down,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bedroom heat up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bedroom lights off,16,1.0,0.0,0.9375,0.0625,0.9375,0.0625,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bedroom lights on,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bring juice,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bring me my shoes,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bring me my socks,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bring me some juice,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bring me the newspaper,14,0.9285714285714286,0.07142857142857142,0.9285714285714286,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bring my shoes,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bring my socks,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bring newspaper,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bring shoes,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bring socks,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bring some juice,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Bring the newspaper,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Change language,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Change system language,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Change the language,15,0.9333333333333333,0.06666666666666667,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Could you decrease the heating please?,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Could you decrease the heating?,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Could you increase the heating please?,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Could you increase the heating?,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Decrease audio volume,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Decrease sound levels,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Decrease the heating,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Decrease the heating in the bathroom,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Decrease the heating in the bedroom,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Decrease the heating in the kitchen,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Decrease the heating in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Decrease the temperature,16,0.9375,0.0625,0.875,0.0625,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Decrease the temperature in the bathroom,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Decrease the temperature in the bedroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Decrease the temperature in the kitchen,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Decrease the temperature in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Decrease the volume,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Decrease volume,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Far too loud,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Far too quiet,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Fetch my shoes,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Fetch my socks,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Fetch the newspaper,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Get me my shoes,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Get me my socks,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Get me some juice,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Get me the newspaper,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Go get me my shoes,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Go get me my socks,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Go get me some juice,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Go get the newspaper,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Heat down,16,0.9375,0.0625,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Heat up,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,I can't hear that,17,0.7647058823529411,0.23529411764705882,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,"I couldn't hear anything, turn up the volume",16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,"I need to hear this, increase the volume",15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,I need to practice my Chinese. Switch the language,14,0.8571428571428571,0.14285714285714285,0.8571428571428571,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,I need to practice my English. Switch the language,15,0.8666666666666667,0.13333333333333333,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,I need to practice my German. Switch the language,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,I need to practice my Korean. Switch the language,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,I need volume,15,0.9333333333333333,0.06666666666666667,0.8666666666666667,0.13333333333333333,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Increase the heating,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Increase the heating in the bathroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Increase the heating in the bedroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Increase the heating in the kitchen,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Increase the heating in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Increase the sound,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Increase the sound volume,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Increase the temperature,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Increase the temperature in the bathroom,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Increase the temperature in the bedroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Increase the temperature in the kitchen,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Increase the temperature in the washroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Increase the volume,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,"It’s too loud, turn it down",15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,"It’s too loud, turn the volume down",16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Kitchen heat down,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Kitchen heat up,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Kitchen lights off,16,0.9375,0.0625,1.0,0.0,0.9375,0.0,0.0,0.0625,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Kitchen lights on,17,0.9411764705882353,0.058823529411764705,0.9411764705882353,0.0,0.9411764705882353,0.0,0.0,0.058823529411764705,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Lamp off,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Lamp on,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Language settings,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Less heat,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Lights off,17,1.0,0.0,0.9411764705882353,0.058823529411764705,0.9411764705882353,0.0,0.0,0.058823529411764705,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Lights off in the bedroom,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Lights off in the kitchen,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Lights off in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Lights on,17,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Lights on in the bathroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Lights on in the bedroom,17,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Lights on in the kitchen,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Lights on in the washroom,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Louder,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Louder phone,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Louder please,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Lower the volume,15,0.9333333333333333,0.06666666666666667,0.9333333333333333,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Make it cooler,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Make it hotter,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Make it louder,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Make it quieter,15,0.9333333333333333,0.06666666666666667,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Make the music louder,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Make the music softer,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,More heat,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,OK now switch the main language to Chinese,15,0.8666666666666667,0.13333333333333333,0.9333333333333333,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,OK now switch the main language to English,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,OK now switch the main language to German,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,OK now switch the main language to Korean,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Open language settings,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Pause,8,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Pause music,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Pause the music,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Play,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Play music,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Play the music,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Put on the music,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Quieter,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Reduce audio volume,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Resume,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Resume music,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Set language to Chinese,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Set language to English,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Set language to German,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Set language to Korean,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Set my device to Chinese,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Set my phone's language to Chinese,15,0.8666666666666667,0.13333333333333333,0.8666666666666667,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Set my phone's language to English,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Set my phone's language to German,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Set my phone's language to Korean,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Set the language,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Start the music,19,0.9473684210526315,0.05263157894736842,0.9473684210526315,0.05263157894736842,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Stop,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Stop music,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Stop the music,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch language,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch languages,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch off the lamp,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch off the lights,19,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch off the lights in the bedroom,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch off the lights in the kitchen,16,0.9375,0.0625,1.0,0.0,0.9375,0.0,0.0,0.0625,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch off the washroom lights,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch on the bathroom lights,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch on the kitchen lights,14,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch on the lamp,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch on the lights,18,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch on the lights in the bedroom,17,1.0,0.0,0.9411764705882353,0.058823529411764705,0.9411764705882353,0.0,0.0,0.058823529411764705,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch on the lights in the kitchen,17,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch on the washroom lights,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch the bedroom lights off,16,0.9375,0.0625,0.9375,0.0625,0.875,0.0625,0.0,0.0625,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch the bedroom lights on,14,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch the kitchen lights on,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch the language,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch the lights off,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.9333333333333333,0.06666666666666667,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch the lights off in the kitchen,16,0.9375,0.0625,1.0,0.0,0.9375,0.0,0.0,0.0625,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Switch the lights on,18,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,That's too quiet,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,That’s too loud,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,"This video sound is too low, turn up the volume",16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Too loud,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Too quiet,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn down the bathroom temperature,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn down the bedroom heat,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn down the heat,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn down the heat in the bathroom,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn down the heat in the kitchen,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn down the heat in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn down the temperature,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn down the temperature in the bedroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn down the temperature in the kitchen,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn down the volume,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn down the washroom temperature,12,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn it down,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn it up,15,0.9333333333333333,0.06666666666666667,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn off the kitchen lights,16,1.0,0.0,0.9375,0.0625,0.9375,0.0625,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn off the lamp,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn off the lights,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn off the lights in the bedroom,16,1.0,0.0,0.9375,0.0625,0.9375,0.0,0.0,0.0625,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn off the music,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn off the washroom lights,16,1.0,0.0,0.9375,0.0625,0.0,0.0625,0.9375,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn on the bathroom lights,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn on the kitchen lights,18,1.0,0.0,0.8888888888888888,0.1111111111111111,0.8888888888888888,0.1111111111111111,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn on the lamp,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn on the lights,16,1.0,0.0,0.9375,0.0625,0.9375,0.0,0.0,0.0625,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn on the lights in the bedroom,17,1.0,0.0,0.9411764705882353,0.058823529411764705,0.9411764705882353,0.058823529411764705,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn on the washroom lights,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn sound down,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn sound up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the bathroom lights on,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the bedroom heat down,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the bedroom heat up,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the bedroom lights off,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.9333333333333333,0.06666666666666667,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the bedroom lights on,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the heat down,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the heat down in the bathroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the heat down in the kitchen,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the heat down in the washroom,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the heat up,19,1.0,0.0,0.9473684210526315,0.05263157894736842,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the heat up in the bathroom,15,1.0,0.0,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the heat up in the kitchen,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the heat up in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the kitchen lights on,17,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the kitchen temperature down,11,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the kitchen temperature up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the lamp off,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the lamp on,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the lights off,18,1.0,0.0,0.9444444444444444,0.05555555555555555,0.9444444444444444,0.05555555555555555,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the lights off in the kitchen,16,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the lights on,18,1.0,0.0,0.9444444444444444,0.05555555555555555,0.9444444444444444,0.0,0.0,0.05555555555555555,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the lights on in the kitchen,18,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the sound up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the temperature down,19,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the temperature down in the bathroom,11,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the temperature down in the washroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the temperature in the bedroom down,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the temperature in the bedroom up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the temperature up,18,1.0,0.0,0.9444444444444444,0.05555555555555555,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the temperature up in the bathroom,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the temperature up in the washroom,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the volume down,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the volume up,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the washroom lights off,15,0.9333333333333333,0.06666666666666667,0.9333333333333333,0.06666666666666667,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn the washroom lights on,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn up the bathroom temperature,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn up the bedroom heat,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn up the heat,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn up the heat in the bathroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn up the heat in the kitchen,13,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn up the heat in the washroom,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn up the temperature,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn up the temperature in the bedroom,14,1.0,0.0,0.9285714285714286,0.07142857142857142,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn up the temperature in the kitchen,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn up the volume,17,1.0,0.0,0.9411764705882353,0.058823529411764705,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn up the washroom temperature,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn volume down,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Turn volume up,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Use a different language,14,0.9285714285714286,0.07142857142857142,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Volume down,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Volume lower,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Volume max,17,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Volume mute,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Volume up,18,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Washroom heat down,14,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Washroom heat up,15,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Washroom lights off,16,1.0,0.0,0.9375,0.0625,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a
+10,test,fp32 torch,full_reject,Washroom lights on,16,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,3.0,,8ef359d,unknown,AMD64,Windows-11-10.0.26300-SP0,n/a,n/a

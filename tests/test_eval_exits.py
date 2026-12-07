@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from src.encoder.eval_exits import cost, pick, policies, sweep
 
@@ -38,6 +39,15 @@ def test_pick_uses_asymmetric_cost():
     assert pick(rows, 1)["p"] == 0.5      # lam 1: 0.10 vs 0.12, acting is cheaper
     assert pick(rows, 10)["p"] == 0.9     # lam 10: 1.0 vs 0.30, rejecting is cheaper
     assert cost(rows[0], 10) == 1.0
+
+
+def test_compute_cost_moves_pick_to_earlier_exits():
+    # the real lambda 10 valid numbers (seed 0): 0.99 is a bit safer, 0.98 stops at layer 3 a lot more often
+    rows = [{"policy": "p", "act_thresh": 0.98, "false_action_rate": 0.0253, "reject_rate": 0.0747, "mean_exit": 2.628},
+            {"policy": "p", "act_thresh": 0.99, "false_action_rate": 0.0237, "reject_rate": 0.0876, "mean_exit": 2.795}]
+    assert pick(rows, 10)["p"] == 0.99                # layers are free: 0.328 vs 0.325
+    assert pick(rows, 10, compute=0.1)["p"] == 0.98   # + 0.1 per extra layer: 0.490 vs 0.504
+    assert cost(rows[0], 10, 0.1) == pytest.approx(0.253 + 0.0747 + 0.1628)
 
 
 def test_policy_names():
