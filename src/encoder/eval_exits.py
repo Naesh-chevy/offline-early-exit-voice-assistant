@@ -4,6 +4,7 @@ usage: python -m src.encoder.eval_exits --lams 1 2 5 10 --int8 5 10
        python -m src.encoder.eval_exits --lams 10 --int8 10 --splits valid test own     # also our own voices
        python -m src.encoder.eval_exits --lams 10 --int8_only --splits own               # own voices, int8 only
 Thresholds are picked on valid, then the same thresholds are reported on test (never tuned on test).
+The pick minimizes lam * wrong + reject + compute_cost * (mean_exit - 1); --compute_cost 0 gives the old pick.
 Without valid in --splits the deployed thresholds from the config (policy:) are used instead.
 
 --splits reads data/prepared/fsc_<split>.csv for each name, so "own" is the csv data/record_own.py writes.
@@ -74,9 +75,16 @@ def policies(t: float) -> dict:
     }
 
 
-def cost(r: dict, lam: float) -> float:
-    """Same idea as the training loss: wrong action costs lam, a reject costs 1."""
-    return lam * r["false_action_rate"] + r["reject_rate"]
+def cost(r: dict, lam: float, compute: float = 0.0) -> float:
+    """Same idea as the training loss: wrong action costs lam, a reject costs 1.
+
+    compute = price of one extra layer, in rejects. 0 means running more layers is free, so the pick
+    always goes to the safest threshold and early exit hardly happens.
+    """
+    c = lam * r["false_action_rate"] + r["reject_rate"]
+    if compute:
+        c += compute * (r["mean_exit"] - 1)     # mean_exit 1 = everything stopped at the first exit, no extra layers
+    return c
 
 
 def sweep(outs: list, ys: np.ndarray, lam: float, split: str) -> list:
@@ -89,11 +97,11 @@ def sweep(outs: list, ys: np.ndarray, lam: float, split: str) -> list:
     return rows
 
 
-def pick(val_rows: list, lam: float) -> dict:
-    """Best act threshold per policy on valid by the asymmetric cost."""
+def pick(val_rows: list, lam: float, compute: float = 0.0) -> dict:
+    """Best act threshold per policy on valid by the asymmetric cost (plus the compute term)."""
     best = {}
     for r in val_rows:
-        c = cost(r, lam)
+        c = cost(r, lam, compute)
         if r["policy"] not in best or c < best[r["policy"]][0]:
             best[r["policy"]] = (c, r["act_thresh"])
     return {k: v[1] for k, v in best.items()}
@@ -177,8 +185,12 @@ def main(argv=None):
     ap.add_argument("--tag", default="distill")
     ap.add_argument("--limit", type=int, default=None, help="use a random subset of each split (quick check)")
     ap.add_argument("--seg_root", default="export", help="the int8 and fp32 segments are in <seg_root>/lam<lambda>/")
+    ap.add_argument("--compute_cost", type=float, default=None,
+                    help="price of one extra layer when picking thresholds, in rejects (default: policy.compute_cost)")
     args = ap.parse_args(argv)
     cfg = yaml.safe_load(open(args.config))
+    compute = cfg["policy"].get("compute_cost", 0.0) if args.compute_cost is None else args.compute_cost
+    print("compute cost per extra layer:", compute)
     torch.manual_seed(cfg["seed"])
     labels = load_label_maps(f"{cfg['prepared_dir']}/fsc_labels.json")
     data = {s: load_split(cfg, s, args.limit, with_rows=True) for s in args.splits}
@@ -191,7 +203,8 @@ def main(argv=None):
         for name, p in pols.items():
             r = evaluate_policy(outs, data[split][1], p["act"], p["rej"], allow_reject=p["allow"])
             r.update({"lambda": lam, "policy": name, "act_thresh": p["act"][-1], "split": split,
-                      "exit_counts": str(r["exit_counts"]), "precision": prec, "chosen_on": chosen_on})
+                      "exit_counts": str(r["exit_counts"]), "precision": prec, "chosen_on": chosen_on,
+                      "compute_cost": compute if chosen_on == "valid" else ""})
             chosen_rows.append(r)
             print(lam, split, prec, name, {k: round(v, 4) if isinstance(v, float) else v for k, v in r.items()
                                            if k in ["false_action_rate", "reject_rate", "acc_when_acted", "mean_exit"]})
@@ -217,7 +230,7 @@ def main(argv=None):
             sweep_rows += rows[s]
         if "valid" in data:
             chosen_on = "valid"
-            pols = {name: policies(t)[name] for name, t in pick(rows["valid"], lam).items()}
+            pols = {name: policies(t)[name] for name, t in pick(rows["valid"], lam, compute).items()}
         else:
             chosen_on = "config"     # the deployed thresholds, same as the pipeline on the Pi
             pols = {"deployed": dict(act=cfg["policy"]["act_thresh"], rej=cfg["policy"]["reject_thresh"], allow=True)}
